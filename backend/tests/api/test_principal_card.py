@@ -18,6 +18,24 @@ from tests.api.conftest import OTHER, signup
 NOT_FOUND = {"detail": "Not Found"}
 
 
+def same_404(r) -> dict:
+    """The body without the request id, which differs on every response by design (ADR 0013).
+    Everything else must be identical, so a caller learns nothing from which 404 they got."""
+    body = r.json()
+    body["error"] = {k: v for k, v in body["error"].items() if k != "request_id"}
+    return body
+
+
+NOT_FOUND_ENVELOPE = {
+    "status": "error",
+    "status_code": 404,
+    "message": "That doesn't exist.",
+    "data": None,
+    "error": {"code": "not_found", "detail": None},
+    **NOT_FOUND,
+}
+
+
 @pytest.fixture(autouse=True)
 def vault_key(monkeypatch):
     from superaide.vault import crypto
@@ -63,7 +81,7 @@ def test_off_by_default_every_route_is_404(browser, owner):
     assert owner.get("/app/principal-card").status_code == 404
     assert owner.put("/app/principal-card", json={"display_name": "x"}).status_code == 404
     r = browser().get("/p/card/abc.def")
-    assert r.status_code == 404 and r.json() == NOT_FOUND
+    assert r.status_code == 404 and same_404(r) == NOT_FOUND_ENVELOPE
     with session_scope() as s:
         assert card.footer(s) == ""
 
@@ -94,7 +112,7 @@ def test_a_forged_or_tampered_token_is_the_same_404(browser, owner, on):
     anon = browser()
     for bad in [f"{forged_body}.{sig}", f"{body}.AAAA", "garbage", body, good + "x"]:
         r = anon.get(f"/p/card/{bad}")
-        assert r.status_code == 404 and r.json() == NOT_FOUND, bad
+        assert r.status_code == 404 and same_404(r) == NOT_FOUND_ENVELOPE, bad
 
 
 def test_an_expired_card_is_404(browser, owner, on):
