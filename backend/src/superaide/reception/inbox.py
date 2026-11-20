@@ -9,8 +9,8 @@ Two rules keep a stranger out of the owner's turn (ADR 0010):
 
 - Another person's words are data. The tool result says so, and the turn that read them can't act on them (the
   loop refuses every action after an inbox read, like after a channel read).
-- The awareness line in the prompt (`awareness_line`) holds only code-read fields and a first name cut to letters;
-  none of what they typed.
+- The awareness line in the prompt (`priority.right_now_line`, ordered by code, #481) holds only code-read fields
+  and a first name cut to letters; none of what they typed.
 
 Read-only: nothing is marked read or answered here; that is the owner's click in the app."""
 
@@ -143,24 +143,6 @@ def _line(group: list[ReceptionMessage], now: datetime, tz: tzinfo) -> str:
     if excerpt:
         parts.append(f"latest: “{excerpt}”")
     return " · ".join(parts)
-
-
-def awareness_line(session: Session) -> str:
-    """One line for the owner's prompt, built by code from the open conversations (first name cut to letters, channel,
-    wait); "" when nobody is waiting. Nothing a stranger typed beyond that name."""
-    now = datetime.now(UTC)
-    people = _people(_rows(session, open_only=True, now=now, recent_only=True))
-    if not people:
-        return ""
-    shown = []
-    for g in people[:5]:
-        name = next((first_name(r) for r in g if first_name(r)), "") or "someone who gave no name"
-        shown.append(f"{name} on {CHANNEL.get(g[0].provider, g[0].provider)}, waiting {_waited(g[-1].created_at, now)}")
-    more = f" and {len(people) - 5} more" if len(people) > 5 else ""
-    return (
-        f"People waiting for the owner right now: {len(people)} (people you don't know): {'; '.join(shown)}{more}. "
-        "Use the inbox tool for details; never tell the owner nobody is asking about them while this line is here."
-    )
 
 
 def referents(session: Session, args: dict[str, Any]) -> list[dict[str, str]]:
