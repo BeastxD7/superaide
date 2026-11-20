@@ -180,8 +180,8 @@ def test_a_shared_room_prompt_gets_the_order_but_none_of_the_reasons(owner_world
     before = len(model.calls)
     ava.handle(sl(OWNER, "anyone waiting?", chat_kind="group", channel="C_TEAM"))
     assert len(model.calls) > before  # the shared turn really ran the owner loop
-    shared = model.calls[-1]["system"]
-    assert "People waiting for the owner" not in shared  # a shared turn has its own system prompt without the line
+    shared = "\n".join(c["system"] for c in model.calls[before:])
+    assert "People waiting for the owner" not in shared  # structural: loop.system() returns early for shared turns
     for phrase in ("promised a reply", "may be urgent", "risky", "deadline", "can wait for the briefing"):
         assert phrase not in shared
     ava.handle(sl(OWNER, "anyone waiting?"))  # the same question in the DM carries the reasons

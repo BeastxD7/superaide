@@ -23,6 +23,7 @@ platform identity. This slice gives the owner a prioritised view and keeps every
 Not in this slice (follow-ups on #481): rolling summaries with audience labels (#416), a per-owner queue and rate
 limits (#417), using the interrupt flag to drive push notifications, and an offline three-sender eval scenario.
 
-In a channel or thread others can read (a shared turn) the owner prompt does not carry the line at all; the helper
+In a channel or thread others can read (a shared turn) the owner prompt does not carry the line at all (`OwnerTurn.system()` returns early for shared turns, so the
+`private=not self.shared` argument is defense in depth, unreachable today); the helper
 also has a `private=False` mode that keeps names and order and drops every reason (tier, deadline, the overdue
 promise), which the loop passes as defense in depth. Reasons are owner-private; widening that is the owner's decision.
