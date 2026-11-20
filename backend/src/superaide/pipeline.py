@@ -73,6 +73,8 @@ SLACK_CODE_DM_RE = re.compile(r"^\s*link\s+([A-Za-z0-9_-]{8,64})\s*$", re.I)
 # The same words in a channel or thread (possibly after an @-mention): never redeemed, never repeated.
 SLACK_CODE_ANYWHERE_RE = re.compile(r"^\s*(?:<@[A-Z0-9]+>\s*)?link\s+[A-Za-z0-9_-]{8,64}\s*$", re.I)
 SLACK_CODE_WITHHELD = "link [code withheld]"
+# Channels with no start link: the owner types "link <code>" (from the app) in a direct message to Ava.
+CODE_DM_PROVIDERS = ("slack", "discord")
 SLACK_BAD_CODES_PER_HOUR = 5
 
 
@@ -310,7 +312,7 @@ class Agent:
                 return HandleResult("known" if sender.known else "stranger", reply, ["invite"])
 
             # Only for someone not linked yet: a linked person writing "link calendar" is just talking.
-            if msg.provider == "slack" and not sender.known and SLACK_CODE_ANYWHERE_RE.match(msg.text):
+            if msg.provider in CODE_DM_PROVIDERS and not sender.known and SLACK_CODE_ANYWHERE_RE.match(msg.text):
                 code_reply = self._slack_link_code(s, sender, ctx, msg, inbound)
                 if code_reply is None:
                     return HandleResult("stranger", None, ["invite"])
@@ -529,7 +531,7 @@ class Agent:
             return None
         from superaide.app.accounts import redeem_invite
 
-        person = redeem_invite(s, provider="slack", code=code, identity=sender.identity, endpoint=msg.endpoint)
+        person = redeem_invite(s, provider=msg.provider, code=code, identity=sender.identity, endpoint=msg.endpoint)
         audit(s, "identity", "slack_link_attempt", identity_id=sender.identity.id, linked=person is not None)
         if person is None:
             return self._ai_notice("That code has expired or was already used. Make a new one in the app.")

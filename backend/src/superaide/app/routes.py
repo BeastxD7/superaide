@@ -1848,6 +1848,31 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
             "instruction": f"Open a direct message with {settings.agent_name} in Slack and send: link {code}",
         }
 
+    @router.post(
+        "/channels/discord/invite",
+        tags=["Connections"],
+        summary="Link my Discord account",
+        description=(
+            "A one-time code (15 minutes) the owner sends to Ava in a direct message on Discord: `link <code>`. "
+            "It works only through the Discord bot that is connected now. 404 when no Discord bot is connected."
+        ),
+    )
+    def invite_discord(person_id: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
+        from superaide.channels.discord import bot_id_of
+
+        settings = get_agent().settings
+        bot = bot_id_of(settings.discord_bot_token) if settings.discord_bot_token else ""
+        if not bot:
+            raise HTTPException(404, "Connect Discord first.")
+        with session_scope() as s:
+            code = accounts.create_invite(s, require(s, Person, person_id), "discord", endpoint=bot)
+        return {
+            "code": code,
+            "expires_minutes": accounts.INVITE_TTL_MINUTES,
+            "expires_at": (datetime.now(UTC) + timedelta(minutes=accounts.INVITE_TTL_MINUTES)).isoformat(),
+            "instruction": f"Open a direct message with {settings.agent_name} in Discord and send: link {code}",
+        }
+
     @router.get(
         "/access-log",
         tags=["Owner: people & rules"],

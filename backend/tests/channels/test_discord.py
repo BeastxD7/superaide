@@ -21,6 +21,8 @@ from superaide.channels.base import FakeMessenger, InboundMessage
 from superaide.identity.models import ChannelIdentity
 from superaide.identity.vault.check import CheckFailed, check_discord
 from superaide.platform.db.session import session_scope
+from superaide.platform.tenancy.context import use_instance
+from tests.channels.test_channel_endpoints import A, instances  # noqa: F401  (an instance with its own tenant)
 
 BOT = "123456789012345678"
 TOKEN = base64.urlsafe_b64encode(BOT.encode()).decode().rstrip("=") + ".GxYzAb." + "k" * 27
@@ -313,3 +315,21 @@ def test_the_fake_messenger_stands_in_for_the_real_one():
     fake = FakeMessenger()
     fake.send_dm(identity(), "hi")
     assert fake.sent[0]["text"] == "hi"
+
+
+def test_the_listener_thread_runs_in_the_instance_that_started_it(instances):  # noqa: F811
+    """A thread does not inherit the caller's context: the gateway carries it over, so the channel's health is
+    recorded for the owner whose bot it is, not for the default instance."""
+    ws = FakeWs([text(HELLO), close(4004)])
+
+    async def connect(url: str) -> FakeWs:
+        return ws
+
+    with use_instance(A):
+        gw = dc.DiscordGateway(TOKEN, lambda m: None, connect=connect, pause=0.0)
+        gw.connect()
+    gw._thread.join(10)  # type: ignore[union-attr]
+    with use_instance(A), session_scope() as s:
+        assert health.get(s, "discord")["status"] == health.AUTH_FAILED
+    with session_scope() as s:
+        assert health.get(s, "discord")["status"] == health.OK  # the default instance is untouched

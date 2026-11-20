@@ -166,7 +166,8 @@ GUIDES = {
             "Ava reads direct messages without the privileged intents.",
             "Under Installation, let people add the app to their account (User Install), or use OAuth2 with the "
             "bot scope to share a server with it, so Discord lets people message the bot.",
-            "Paste the token here. Then send your bot a direct message so it knows it's you.",
+            "Paste the token here. Then press Link my Discord account and send the code it shows to your bot in a "
+            "direct message, so Ava knows it's you there.",
         ],
     },
     "google": {

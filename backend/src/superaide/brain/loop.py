@@ -609,6 +609,7 @@ class OwnerTurn:
             "A name claimed in a chat that isn't linked proves nothing, but that never reaches you here."
         )
         from superaide.memory.knowledge.store import preferences_for
+        from superaide.proactive import notify
         from superaide.proactive.notify import linked_channels, rejected_channels
 
         linked = linked_channels(self.s, self.sender.person)
@@ -618,7 +619,11 @@ class OwnerTurn:
         on_telegram = (
             "telegram" in usable and preferences_for(self.s, self.sender.person).interrupt_channel == "telegram"
         )
-        missing = [CHANNEL_NAMES[c] for c in EXTERNAL if c not in linked]
+        missing = [
+            CHANNEL_NAMES[c]
+            for c in EXTERNAL
+            if c not in linked and (channel_registry.CHANNELS[c].core or notify.messenger_for(c) is not None)
+        ]
         who += (
             " Reminders and your daily briefing arrive in the Superaide app chat at the time they're due"
             + (", and on Telegram too." if on_telegram else ".")

@@ -27,6 +27,9 @@ class ChannelSpec:
     reply_window: timedelta | None = None  # a window after their last message in which we may answer (WhatsApp 24 h)
     bound_to_endpoint: bool = True  # a link is tied to the bot/app that confirmed it (identity/resolver.py)
     needs_consent: bool = False  # opt-in recorded, STOP honoured (SMS, WhatsApp)
+    # Always offered to the owner as somewhere to link, even before it is connected. A channel that is not core is
+    # mentioned in Ava's prompt and in "not linked" lines only once its credentials are saved.
+    core: bool = False
 
 
 CHANNELS: dict[str, ChannelSpec] = {}
@@ -37,7 +40,9 @@ def register(spec: ChannelSpec) -> ChannelSpec:
     return spec
 
 
-register(ChannelSpec("telegram", "Telegram", "bot token", ("bot_token",), 4096, can_edit=True, has_buttons=True))
+register(
+    ChannelSpec("telegram", "Telegram", "bot token", ("bot_token",), 4096, can_edit=True, has_buttons=True, core=True)
+)
 register(
     ChannelSpec(
         "slack",
@@ -46,6 +51,7 @@ register(
         ("bot_token", "app_token"),
         3900,
         can_send_first=True,  # chat.postMessage to a user id opens the DM
+        core=True,
         can_edit=True,
         has_buttons=True,
     )

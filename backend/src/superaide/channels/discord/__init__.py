@@ -112,7 +112,9 @@ class DiscordWorking:
 
     def __init__(self, messenger: DiscordMessenger, channel: str, interval: float = 8.0) -> None:
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._run, args=(messenger, channel, interval), daemon=True)
+        self._thread = threading.Thread(
+            target=contextvars.copy_context().run, args=(self._run, messenger, channel, interval), daemon=True
+        )
         self._thread.start()
 
     def _run(self, messenger: DiscordMessenger, channel: str, interval: float) -> None:
@@ -260,7 +262,12 @@ class DiscordGateway:
     # lifecycle ------------------------------------------------------------------------------------------------------
 
     def connect(self) -> None:
-        self._thread = threading.Thread(target=self._thread_main, name=f"discord-{self.bot or 'bot'}", daemon=True)
+        # A thread does not inherit the caller's context: carry it over, so the instance the runner entered (whose
+        # health, settings and messages these are) is the one the listener runs in.
+        ctx = contextvars.copy_context()
+        self._thread = threading.Thread(
+            target=ctx.run, args=(self._thread_main,), name=f"discord-{self.bot or 'bot'}", daemon=True
+        )
         self._thread.start()
 
     def is_alive(self) -> bool:
