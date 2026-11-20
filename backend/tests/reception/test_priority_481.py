@@ -167,11 +167,31 @@ def test_the_briefing_keeps_tier_order_for_a_sender_older_than_the_waiting_windo
         assert [c.group[0].name.split()[0] for c in waiting(s, NOW)] == ["Ananya", "Rahul", "Meera"]
 
 
-def test_a_shared_room_turn_never_gets_the_promise_ledger_reason(owner_world, ava, script, model):
-    """Red team: the owner wrote in a channel others can read; the overdue-promise reason is owner-private."""
+def test_a_shared_room_prompt_gets_the_order_but_none_of_the_reasons(owner_world, ava, script, model):
+    """Red team: the owner wrote in a channel others can read. Reasons (the promise ledger, tiers, deadlines) are
+    owner-private. The shared prompt carries no waiting line; the helper's private=False mode is the second guard."""
+    write(ava, script, "call me please", name="Rahul Verma", who="U_RAHUL")
     send_promise(ava, script, model, who="U_STRANGER_1")
+    shape("U_STRANGER_1", rank="urgent", deadline_at=NOW + timedelta(minutes=30), deadline_parse="ok")
     with session_scope() as s:
         [c] = list(s.scalars(select(Commitment)))
         commitments_service.step(s, c.id, "overdue", c.due_at + timedelta(minutes=8))
-        assert "you promised a reply" in right_now_line(s, NOW)
-        assert "you promised a reply" not in right_now_line(s, NOW, private=False)
+    model.tool = None
+    before = len(model.calls)
+    ava.handle(sl(OWNER, "anyone waiting?", chat_kind="group", channel="C_TEAM"))
+    assert len(model.calls) > before  # the shared turn really ran the owner loop
+    shared = model.calls[-1]["system"]
+    assert "People waiting for the owner" not in shared  # a shared turn has its own system prompt without the line
+    for phrase in ("promised a reply", "may be urgent", "risky", "deadline", "can wait for the briefing"):
+        assert phrase not in shared
+    ava.handle(sl(OWNER, "anyone waiting?"))  # the same question in the DM carries the reasons
+    dm = model.calls[-1]["system"]
+    assert "you promised a reply and it is overdue" in dm and "may be urgent" in dm
+
+
+def test_private_false_keeps_names_and_order_and_drops_every_reason(owner_world, ava, script):
+    three(ava, script)
+    shape("U_MEERA", rank="urgent")
+    with session_scope() as s:
+        line = right_now_line(s, NOW, private=False)
+    assert "1. Meera on Slack" in line and "(" not in line.split("most pressing first:")[1].split(". The order")[0]

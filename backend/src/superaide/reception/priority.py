@@ -38,7 +38,6 @@ WAIT_STEP = timedelta(hours=4)
 MAX_WAIT_POINTS = 8
 INTERRUPT_TIERS = ("unverified", "urgent")  # code-assigned tiers worth telling the owner now; the rest wait
 MAX_SHOWN = 5
-PROMISE_REASON = "you promised a reply and it is overdue"  # ledger data: owner-private, never in a shared room
 
 
 @dataclass(frozen=True)
@@ -81,7 +80,7 @@ def score(
             reasons.append("reply deadline today")
     if overdue_promise:
         points += POINTS_OVERDUE_PROMISE
-        reasons.append(PROMISE_REASON)
+        reasons.append("you promised a reply and it is overdue")
     waited = now - min(r.created_at for r in group)
     points += min(int(waited / WAIT_STEP) * POINTS_PER_WAIT_STEP, MAX_WAIT_POINTS)
     return points, tuple(reasons)
@@ -126,9 +125,7 @@ def right_now_line(session: Session, now: datetime | None = None, *, private: bo
         return ""
     shown = []
     for n, e in enumerate(entries[:MAX_SHOWN], start=1):
-        notes = [r for r in e.reasons if private or r != PROMISE_REASON] + (
-            [] if e.interrupt else ["can wait for the briefing"]
-        )
+        notes = list(e.reasons) + ([] if e.interrupt else ["can wait for the briefing"]) if private else []
         shown.append(
             f"{n}. {e.label} on {CHANNEL.get(e.provider, e.provider)}, waiting {_waited(e.waiting_since, now)}"
             + (f" ({'; '.join(notes)})" if notes else "")
