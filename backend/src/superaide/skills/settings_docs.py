@@ -106,12 +106,9 @@ def sections() -> list[tuple[str, str, list[tuple[str, Any, str, str, str]]]]:
     from superaide.integrations.calendar import settings as calendar
     from superaide.integrations.drive import settings as drive
     from superaide.integrations.github import settings as github
-<<<<<<< HEAD
+    from superaide.integrations.homeassistant import settings as home
     from superaide.integrations.linear import settings as linear
     from superaide.integrations.notion import settings as notion
-=======
-    from superaide.integrations.homeassistant import settings as home
->>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
     from superaide.reception import api as card
     from superaide.skills import retention_settings, web_settings
 
