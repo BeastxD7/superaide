@@ -85,6 +85,16 @@ Where: Capabilities → Google Drive → Limits
 | Drive lookups per hour | Searches and file reads together, so a runaway loop cannot go through your whole Drive. | 10 lookups, 30 lookups, 100 lookups | 30 lookups |
 | Longest draft she may propose | Characters in one new file or one addition. You still approve each one first. | 2000 characters, 5000 characters, 20000 characters | 5000 characters |
 
+## Home Assistant
+
+Where: Capabilities → Home Assistant → Limits
+
+| Setting | What it does | Choices | Default |
+| --- | --- | --- | --- |
+| Devices per look | Most devices one look at your home may return. | 10 devices, 25 devices, 50 devices | 25 devices |
+| Home lookups per hour | Looks at device states, so a runaway loop cannot keep asking your Home Assistant. | 10 lookups, 30 lookups, 100 lookups | 30 lookups |
+| Device requests per hour | Requests Ava may put in front of you in an hour. You still approve each one first. | 3 requests, 10 requests, 30 requests | 10 requests |
+
 ## Web research
 
 Where: Capabilities → Web research → Searching

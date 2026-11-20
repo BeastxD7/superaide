@@ -108,13 +108,14 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         description="Entities found in your Home Assistant (id and name) and the actions Ava can ever be allowed.",
     )
     def devices(_: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
-        _require_available()
+        services = [{"service": k, "label": v.label} for k, v in ha_settings.SERVICES.items()]
         with session_scope() as s:
-            _require_installed(s)
             try:
+                if urls.hosted() or home.installed(s) is None:
+                    return {"entities": [], "services": services}  # nothing to look at here
                 base, tok = home.ready(s)
-            except home.NotReady as exc:
-                raise HTTPException(409, str(exc)) from exc
+            except home.NotReady:
+                return {"entities": [], "services": services}
         try:
             found = api.states(api.http_client(), base, tok)
         except api.HomeAssistantError as exc:
@@ -132,7 +133,6 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
             ),
             key=lambda d: d["entity_id"],
         )[:500]
-        services = [{"service": k, "label": v.label} for k, v in ha_settings.SERVICES.items()]
         return {"entities": entities, "services": services}
 
     @router.put(

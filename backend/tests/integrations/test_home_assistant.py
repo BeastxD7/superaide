@@ -211,11 +211,10 @@ def test_a_hosted_server_cannot_connect_or_use_home_assistant(app, fake, monkeyp
     connect(c)
     monkeypatch.setattr(urls, "hosted", lambda: True)
     assert c.get("/app/homeassistant").json()["available"] is False
-    for r in (
-        c.post("/app/homeassistant/connect", json={"url": ADDRESS, "token": TOKEN}),
-        c.get("/app/homeassistant/devices"),
-    ):
-        assert r.status_code == 409 and "self-hosted" in r.json()["detail"]
+    r = c.post("/app/homeassistant/connect", json={"url": ADDRESS, "token": TOKEN})
+    assert r.status_code == 409 and "self-hosted" in r.json()["detail"]
+    fake.calls.clear()
+    assert c.get("/app/homeassistant/devices").json()["entities"] == [] and fake.calls == []
     fake.calls.clear()
     out, err = run("ha_states", {})
     assert err and "self-hosted" in out and fake.calls == []
