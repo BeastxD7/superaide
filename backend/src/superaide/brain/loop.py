@@ -641,7 +641,9 @@ class OwnerTurn:
         skills = registry.instructions_for(self.skills())
         self._known = who + ("\n\n" + self.brief if self.brief else "")  # facts Ava was told, for the source check
         facts = capabilities.block(self.s, tz=tz, web=self.web)
-        waiting = right_now_line(self.s)  # code-built and ordered by code (#481), never by the model
+        waiting = right_now_line(
+            self.s, private=not self.shared
+        )  # code-built and ordered by code (#481), never by the model
         if waiting:
             facts += "\n\n" + waiting
         state = presence.active(self.s, self.sender.person.id)

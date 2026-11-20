@@ -38,6 +38,7 @@ WAIT_STEP = timedelta(hours=4)
 MAX_WAIT_POINTS = 8
 INTERRUPT_TIERS = ("unverified", "urgent")  # code-assigned tiers worth telling the owner now; the rest wait
 MAX_SHOWN = 5
+PROMISE_REASON = "you promised a reply and it is overdue"  # ledger data: owner-private, never in a shared room
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def score(
             reasons.append("reply deadline today")
     if overdue_promise:
         points += POINTS_OVERDUE_PROMISE
-        reasons.append("you promised a reply and it is overdue")
+        reasons.append(PROMISE_REASON)
     waited = now - min(r.created_at for r in group)
     points += min(int(waited / WAIT_STEP) * POINTS_PER_WAIT_STEP, MAX_WAIT_POINTS)
     return points, tuple(reasons)
@@ -116,7 +117,7 @@ def registry(session: Session, now: datetime | None = None) -> list[Entry]:
     return rank_groups(session, _people(_rows(session, open_only=True, now=now, recent_only=True)), now)
 
 
-def right_now_line(session: Session, now: datetime | None = None) -> str:
+def right_now_line(session: Session, now: datetime | None = None, *, private: bool = True) -> str:
     """The 'right now' block for the owner's turn: the top conversations in priority order, code-built from stored
     fields (a first name cut to letters, channel, wait, fixed reasons); "" when nobody is waiting."""
     now = now or datetime.now(UTC)
@@ -125,7 +126,9 @@ def right_now_line(session: Session, now: datetime | None = None) -> str:
         return ""
     shown = []
     for n, e in enumerate(entries[:MAX_SHOWN], start=1):
-        notes = list(e.reasons) + ([] if e.interrupt else ["can wait for the briefing"])
+        notes = [r for r in e.reasons if private or r != PROMISE_REASON] + (
+            [] if e.interrupt else ["can wait for the briefing"]
+        )
         shown.append(
             f"{n}. {e.label} on {CHANNEL.get(e.provider, e.provider)}, waiting {_waited(e.waiting_since, now)}"
             + (f" ({'; '.join(notes)})" if notes else "")

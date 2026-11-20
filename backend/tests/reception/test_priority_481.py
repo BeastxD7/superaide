@@ -165,3 +165,13 @@ def test_the_briefing_keeps_tier_order_for_a_sender_older_than_the_waiting_windo
     shape("U_RAHUL", rank="normal")
     with session_scope() as s:
         assert [c.group[0].name.split()[0] for c in waiting(s, NOW)] == ["Ananya", "Rahul", "Meera"]
+
+
+def test_a_shared_room_turn_never_gets_the_promise_ledger_reason(owner_world, ava, script, model):
+    """Red team: the owner wrote in a channel others can read; the overdue-promise reason is owner-private."""
+    send_promise(ava, script, model, who="U_STRANGER_1")
+    with session_scope() as s:
+        [c] = list(s.scalars(select(Commitment)))
+        commitments_service.step(s, c.id, "overdue", c.due_at + timedelta(minutes=8))
+        assert "you promised a reply" in right_now_line(s, NOW)
+        assert "you promised a reply" not in right_now_line(s, NOW, private=False)
