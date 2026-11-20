@@ -7699,6 +7699,35 @@
         ]
       }
     },
+    "/app/channels/discord/invite": {
+      "post": {
+        "description": "A one-time code (15 minutes) the owner sends to Ava in a direct message on Discord: `link <code>`. It works only through the Discord bot that is connected now. 404 when no Discord bot is connected.",
+        "operationId": "invite_discord_app_channels_discord_invite_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Invite Discord App Channels Discord Invite Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Link my Discord account",
+        "tags": [
+          "Connections"
+        ]
+      }
+    },
     "/app/channels/linked": {
       "get": {
         "description": "Your Telegram and Slack accounts (masked), the bot or app each was confirmed on, when it was linked and last seen, and any account waiting to be confirmed on a new bot or app.",
