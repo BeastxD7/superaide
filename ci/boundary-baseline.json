@@ -128,8 +128,12 @@
  "brain.capabilities -> integrations.github.skill",
  "brain.capabilities -> integrations.gmail.settings",
  "brain.capabilities -> integrations.gmail.skill",
+<<<<<<< HEAD
  "brain.capabilities -> integrations.linear.skill",
  "brain.capabilities -> integrations.notion.skill",
+=======
+ "brain.capabilities -> integrations.homeassistant.skill",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "brain.capabilities -> intentions.when",
  "brain.capabilities -> policy.kinds",
  "brain.capabilities -> skills.web_settings",
@@ -150,8 +154,12 @@
  "brain.loop -> integrations.drive.skill",
  "brain.loop -> integrations.github.skill",
  "brain.loop -> integrations.gmail.skill",
+<<<<<<< HEAD
  "brain.loop -> integrations.linear.skill",
  "brain.loop -> integrations.notion.skill",
+=======
+ "brain.loop -> integrations.homeassistant.skill",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "brain.loop -> intentions.service",
  "brain.loop -> intentions.when",
  "brain.loop -> memory.audience",
@@ -231,10 +239,15 @@
  "doctor -> integrations.github.client",
  "doctor -> integrations.github.skill",
  "doctor -> integrations.google.client",
+<<<<<<< HEAD
  "doctor -> integrations.linear.client",
  "doctor -> integrations.linear.skill",
  "doctor -> integrations.notion.client",
  "doctor -> integrations.notion.skill",
+=======
+ "doctor -> integrations.homeassistant.client",
+ "doctor -> integrations.homeassistant.skill",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "evals.__main__ -> brain.llm",
  "evals.__main__ -> brain.spend.budget",
  "evals.checks -> identity.trust",
@@ -437,6 +450,7 @@
  "integrations.gmail.skill -> integrations.google.client",
  "integrations.gmail.skill -> triage.rules",
  "integrations.gmail.skill -> triage.store",
+<<<<<<< HEAD
  "integrations.linear.routes -> identity.auth.routes",
  "integrations.linear.routes -> identity.vault.store",
  "integrations.linear.routes -> skills.connector_settings",
@@ -444,6 +458,15 @@
  "integrations.linear.skill -> app.accounts",
  "integrations.linear.skill -> identity.vault.store",
  "integrations.linear.skill -> policy.actions",
+=======
+ "integrations.homeassistant.routes -> identity.auth.routes",
+ "integrations.homeassistant.routes -> skills.connector_settings",
+ "integrations.homeassistant.settings -> skills.connector_settings",
+ "integrations.homeassistant.skill -> app.accounts",
+ "integrations.homeassistant.skill -> identity.vault.crypto",
+ "integrations.homeassistant.skill -> identity.vault.store",
+ "integrations.homeassistant.skill -> policy.actions",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "integrations.mcp.routes -> identity.auth.routes",
  "integrations.mcp.routes -> identity.auth.stepup",
  "integrations.mcp.service -> identity.vault.crypto",
@@ -533,10 +556,15 @@
  "main -> integrations.github.routes",
  "main -> integrations.github.settings",
  "main -> integrations.gmail.routes",
+<<<<<<< HEAD
  "main -> integrations.linear.routes",
  "main -> integrations.linear.settings",
  "main -> integrations.notion.routes",
  "main -> integrations.notion.settings",
+=======
+ "main -> integrations.homeassistant.routes",
+ "main -> integrations.homeassistant.settings",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "main -> jobs.worker",
  "main -> mandate.routes",
  "main -> memory.recall.vectors",
@@ -789,8 +817,12 @@
  "skills.settings_docs -> integrations.drive.settings",
  "skills.settings_docs -> integrations.github.settings",
  "skills.settings_docs -> integrations.gmail.settings",
+<<<<<<< HEAD
  "skills.settings_docs -> integrations.linear.settings",
  "skills.settings_docs -> integrations.notion.settings",
+=======
+ "skills.settings_docs -> integrations.homeassistant.settings",
+>>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
  "skills.signals_routes -> identity.auth.routes",
  "tooltrace.audition_routes -> identity.auth.routes",
  "tooltrace.drill -> brain.spend.pricing",

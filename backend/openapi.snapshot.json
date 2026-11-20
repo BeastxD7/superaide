@@ -145,6 +145,29 @@
         "title": "AddressBody",
         "type": "object"
       },
+      "AllowlistBody": {
+        "additionalProperties": false,
+        "properties": {
+          "entities": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Entities",
+            "type": "array"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 15,
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "title": "AllowlistBody",
+        "type": "object"
+      },
       "AnswerQuestionBody": {
         "properties": {
           "answer": {
@@ -955,6 +978,29 @@
         "title": "ConfirmBody",
         "type": "object"
       },
+      "ConnectBody": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 2048,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 300,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "token"
+        ],
+        "title": "ConnectBody",
+        "type": "object"
+      },
       "ConsentBody": {
         "properties": {
           "consent": {
@@ -1636,6 +1682,22 @@
           "accepted_notice"
         ],
         "title": "HireBody",
+        "type": "object"
+      },
+      "HomeassistantSettingsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actions_per_hour": {
+            "title": "Actions Per Hour"
+          },
+          "reads_per_hour": {
+            "title": "Reads Per Hour"
+          },
+          "states_per_read": {
+            "title": "States Per Read"
+          }
+        },
+        "title": "HomeassistantSettingsBody",
         "type": "object"
       },
       "ImportBody": {
@@ -10109,6 +10171,267 @@
         "summary": "Hire Ava",
         "tags": [
           "Marketplace & hiring"
+        ]
+      }
+    },
+    "/app/homeassistant": {
+      "get": {
+        "description": "Installed, available (self-hosted only), connected, and the allowlist. Never a token.",
+        "operationId": "status_app_homeassistant_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status App Homeassistant Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Home Assistant capability status",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      }
+    },
+    "/app/homeassistant/allowlist": {
+      "put": {
+        "description": "Replaces the allowlist. Ava sees only these entities and may ask for only these actions, only on entities of the same kind, and each request still waits for your yes. Empty means nothing.",
+        "operationId": "allowlist_app_homeassistant_allowlist_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllowlistBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Allowlist App Homeassistant Allowlist Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Choose the devices and actions Ava may use",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      }
+    },
+    "/app/homeassistant/connect": {
+      "post": {
+        "description": "Takes the address of your own Home Assistant and a long-lived access token. Self-hosted installs only; the address is checked by the SSRF guard, the token is verified, then both are sealed in the vault.",
+        "operationId": "connect_app_homeassistant_connect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Connect App Homeassistant Connect Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Connect your Home Assistant",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      }
+    },
+    "/app/homeassistant/devices": {
+      "get": {
+        "description": "Entities found in your Home Assistant (id and name) and the actions Ava can ever be allowed.",
+        "operationId": "devices_app_homeassistant_devices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Devices App Homeassistant Devices Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Devices you could allow",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      }
+    },
+    "/app/homeassistant/disconnect": {
+      "post": {
+        "description": "Removes the saved address and token from the vault. The allowlist is kept.",
+        "operationId": "disconnect_app_homeassistant_disconnect_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Disconnect App Homeassistant Disconnect Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Disconnect Home Assistant",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      }
+    },
+    "/app/homeassistant/read-settings": {
+      "get": {
+        "description": "The owner's limits for Home Assistant limits, every allowed value and what it means (defaults until installed).",
+        "operationId": "get_settings_app_homeassistant_read_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Settings App Homeassistant Read Settings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Home Assistant limits: your settings",
+        "tags": [
+          "Owner: Home Assistant"
+        ]
+      },
+      "put": {
+        "description": "Changes any of the settings. Each change is audited.",
+        "operationId": "put_settings_app_homeassistant_read_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeassistantSettingsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Settings App Homeassistant Read Settings Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Home Assistant limits: change your settings",
+        "tags": [
+          "Owner: Home Assistant"
         ]
       }
     },

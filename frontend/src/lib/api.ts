@@ -693,6 +693,21 @@ export type DriveStatus = {
   drafts_allowed: boolean
 }
 
+export type HomeStatus = {
+  last_changed?: Record<string, { by: 'you' | 'Ava' | 'operator'; at: string }>
+  installed: boolean
+  available: boolean
+  connected: boolean
+  address: string
+  entities: string[]
+  services: string[]
+}
+
+export type HomeDevices = {
+  entities: { entity_id: string; name: string }[]
+  services: { service: string; label: string }[]
+}
+
 export type GmailReadSettings = {
   payment_preview: string
   bank_change_preview: string

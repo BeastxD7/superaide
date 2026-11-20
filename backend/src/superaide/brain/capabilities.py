@@ -144,6 +144,27 @@ def drive_line(session: Session) -> str:
     return "Google Drive: connected, read-only: you can search and read Docs and Sheets. Drafts are off."
 
 
+def home_line(session: Session) -> str:
+    from superaide.integrations.homeassistant import skill as home
+
+    st = home.status(session)
+    if not st["installed"]:
+        return "Home Assistant: not added. The owner can add it under Capabilities → Home Assistant."
+    if not st["available"]:
+        return "Home Assistant: not available here (it needs a self-hosted Superaide)."
+    if not st["connected"]:
+        return "Home Assistant: added but not connected. To connect: Capabilities → Home Assistant → Connect."
+    if not st["entities"]:
+        return (
+            "Home Assistant: connected, but the owner hasn't chosen any devices for you yet "
+            "(Capabilities → Home Assistant → Devices)."
+        )
+    return (
+        "Home Assistant: connected: you can look at the devices the owner chose (ha_states, ha_state) and ask "
+        "the owner to approve an allowed action on one of them (ha_call_service). Nothing runs without their OK."
+    )
+
+
 def card_line(session: Session) -> str:
     """The share card, from the database (#475): what strangers are told about the owner, and the one honest answer
     to "share my name" / "tell people where I work": she cannot change it in chat, here is where."""
@@ -221,6 +242,7 @@ def block(session: Session, *, tz: str, web: bool) -> str:
         "- " + notion_line(session),
         "- " + linear_line(session),
         "- " + drive_line(session),
+        "- " + home_line(session),
         "- Web search: " + ("on." if web else "off (the Web skill is not added)."),
         "- Reminders: always available (create, list, move, cancel).",
         *(["- " + shared] if (shared := card_line(session)) else []),
@@ -321,6 +343,7 @@ _CLAIMS: list[tuple[re.Pattern[str], set[str], str]] = [
             "notion_comment",
             "drive_create_file",
             "drive_append_doc",
+            "ha_call_service",
         },
         "an approval",
     ),
