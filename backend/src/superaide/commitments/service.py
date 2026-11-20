@@ -375,3 +375,17 @@ def step(session: Session, commitment_id: uuid.UUID, phase: str, now: datetime |
 @handler(JOB_KIND)
 def run_step(session: Session, job: Job) -> None:
     step(session, uuid.UUID(job.payload["commitment_id"]), str(job.payload.get("phase", "")))
+
+
+def overdue_identities(session: Session, identity_ids: list[uuid.UUID]) -> set[uuid.UUID]:
+    """Of these senders, the ones the owner has an overdue promise to (for conversation priorities, #481)."""
+    if not identity_ids:
+        return set()
+    found = session.scalars(
+        select(Commitment.creditor_identity_id).where(
+            Commitment.creditor_identity_id.in_(identity_ids),
+            Commitment.state.in_(("overdue", "escalated")),
+            Commitment.removed_at.is_(None),
+        )
+    )
+    return {i for i in found if i is not None}
