@@ -86,11 +86,9 @@ def score(
     return points, tuple(reasons)
 
 
-def registry(session: Session, now: datetime | None = None) -> list[Entry]:
-    """Open conversations of people Ava does not know, most pressing first. Ties: the one who waited longest, then
-    identity id, so the order is stable."""
-    now = now or datetime.now(UTC)
-    groups = _people(_rows(session, open_only=True, now=now, recent_only=True))
+def rank_groups(session: Session, groups: list[list[ReceptionMessage]], now: datetime) -> list[Entry]:
+    """One entry per sender group, most pressing first. Ties: the one who waited longest, then identity id, so the
+    order is stable. The one ordering both the owner's prompt line and the briefing use."""
     from superaide.commitments.api import overdue_identities  # local: commitments imports reception
 
     late = overdue_identities(session, [g[0].identity_id for g in groups])
@@ -110,6 +108,12 @@ def registry(session: Session, now: datetime | None = None) -> list[Entry]:
             )
         )
     return sorted(out, key=lambda e: (-e.score, e.waiting_since, str(e.identity_id)))
+
+
+def registry(session: Session, now: datetime | None = None) -> list[Entry]:
+    """Open, recent conversations of people Ava does not know, most pressing first."""
+    now = now or datetime.now(UTC)
+    return rank_groups(session, _people(_rows(session, open_only=True, now=now, recent_only=True)), now)
 
 
 def right_now_line(session: Session, now: datetime | None = None) -> str:

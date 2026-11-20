@@ -39,7 +39,7 @@ from superaide.policy.killswitch import get_state, set_state
 from superaide.reception import relay
 from superaide.reception.inbox import EXCERPT_CHARS, _people, _rows, _waited, first_name, plain
 from superaide.reception.models import ReceptionMessage
-from superaide.reception.priority import registry
+from superaide.reception.priority import rank_groups
 
 log = logging.getLogger(__name__)
 
@@ -134,8 +134,9 @@ def waiting(session: Session, now: datetime) -> list[Conversation]:
     """Open conversations, most pressing first (risky, urgent, then the one that waited longest)."""
     found = [c for g in _people(_rows(session, open_only=True, now=now)) if (c := _eligible(session, g))]
     # The same order the owner's prompt line uses (#481): tier first, then deadline, overdue promise and wait.
-    place = {e.identity_id: n for n, e in enumerate(registry(session, now))}
-    return sorted(found, key=lambda c: (place.get(c.identity.id, len(place)), c.group[-1].created_at))[:MAX_PEOPLE]
+    ranked = [e.identity_id for e in rank_groups(session, [c.group for c in found], now)]
+    place = {identity_id: n for n, identity_id in enumerate(ranked)}
+    return sorted(found, key=lambda c: place[c.identity.id])[:MAX_PEOPLE]
 
 
 # --- the words ---------------------------------------------------------------------------------------

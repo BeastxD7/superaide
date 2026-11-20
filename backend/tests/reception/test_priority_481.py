@@ -152,3 +152,15 @@ def test_three_senders_interleaved_never_see_each_other(owner_world, ava, script
         for other, token in secrets.items():
             if other != who:
                 assert token not in prompt
+
+
+def test_the_briefing_keeps_tier_order_for_a_sender_older_than_the_waiting_window(owner_world, ava, script):
+    """An old open message is not 'waiting' in the prompt line, but the briefing still lists it by tier."""
+    from superaide.briefing.service import waiting
+
+    three(ava, script)
+    shape("U_ANANYA", rank="unverified", created_at=NOW - timedelta(days=31))
+    shape("U_MEERA", rank="low")
+    shape("U_RAHUL", rank="normal")
+    with session_scope() as s:
+        assert [c.group[0].name.split()[0] for c in waiting(s, NOW)] == ["Ananya", "Rahul", "Meera"]
