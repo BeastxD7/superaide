@@ -139,7 +139,6 @@ def decide(
     """Decide a whole batch or nothing. Raises BatchError (and decides nothing) when the set or content changed.
     The caller hands in `policy.actions.resolve`, its ApprovalError and the brake check: approvals must not import
     policy (policy imports approvals), so the dependency points the other way."""
-    from superaide.platform.config import get_settings
 
     if len(set(ids)) != len(ids) or not MIN_GROUP <= len(ids) <= limit():
         raise BatchError(422, "A batch is two or more different requests.")
@@ -151,7 +150,9 @@ def decide(
         audit(session, "policy", "approval_batch_refused", approval_ids=[str(i) for i in ids])
         session.commit()  # keep the audit line
         raise BatchError(409, "These requests changed since you looked. Nothing was decided; look again.")
-    if approve and get_settings().rubber_stamp_brake_enabled and brake_engaged(session):
+    from superaide.policy.profiles import effective
+
+    if approve and effective("rubber_stamp_brake_enabled", session) and brake_engaged(session):
         raise BatchError(422, "You have been approving fast. Open each card and give a reason, or say no to the batch.")
     audit(
         session,

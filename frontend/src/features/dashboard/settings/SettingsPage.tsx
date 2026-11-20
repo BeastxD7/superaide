@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AskLinkCard } from '@/features/ask/AskLinkCard'
+import { ProfileCard } from '@/features/dashboard/settings/ProfileCard'
 import { AccessLogCard } from '@/features/dashboard/settings/AccessLogCard'
 import { CHANNEL_LABEL, DIGEST_LABEL, useAppData } from '@/features/dashboard/data'
 import { ToneCard } from '@/features/dashboard/briefing/ToneCard'
@@ -31,6 +32,10 @@ export function SettingsPage() {
   return (
     <PageContainer width="list">
         <PageHeader title="Settings" description={`Your account, and the rules ${name} works by.`} />
+
+        <div className="mt-4">
+          <ProfileCard name={name} />
+        </div>
 
         <div className="mt-4 grid items-start gap-4 @4xl/page:grid-cols-2">
         <div className="min-w-0 space-y-4">

@@ -522,6 +522,8 @@ tests = [
 ]
 e2e = [
   "e2e/tests/policy/halt-resume.spec.ts",
+  "e2e/tests/policy/settings-profile.spec.ts",
+  "e2e/tests/policy/settings-profile.mobile.spec.ts",
 ]
 
 # What happens to an approval once Ava has asked: bound to its content, quoted, carried out, checked for who it goes to

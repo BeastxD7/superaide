@@ -689,3 +689,13 @@ def test_switching_calendar_actions_needs_the_csrf_header(browser, owner):
     body = {"setting": "actions", "on": True, "accepted": ["write_external", "send"]}
     r = plain.post("/app/skills/superaide/google-calendar/options", json=body)
     assert r.status_code == 403 and r.json()["detail"] == "Missing X-Requested-With header"
+
+
+def test_the_settings_profile_route_needs_the_csrf_header_and_refuses_bad_input(browser, owner):
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    assert plain.put("/app/profile", json={"profile": "relaxed"}).status_code == 403
+    assert browser().get("/app/profile").status_code == 401
+    assert owner.put("/app/profile", json={"profile": "paranoid"}).status_code == 422
+    assert owner.put("/app/profile", json={"profile": "strict", "approval_binding": "off"}).status_code == 422
+    assert owner.put("/app/profile", json={}).status_code == 422

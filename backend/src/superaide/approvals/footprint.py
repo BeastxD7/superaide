@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from superaide.identity.models import Person
 from superaide.platform.audit import audit
-from superaide.platform.config import get_settings
+from superaide.policy.profiles import effective
 from superaide.policy.registry import CREATION_RULES
 
 # Kinds whose text goes to or about someone else.
@@ -29,8 +29,8 @@ _NAME = re.compile(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b")
 _STOP = {"Thank You", "Best Regards", "Kind Regards", "Dear Sir", "Good Morning", "Good Afternoon", "Happy Birthday"}
 
 
-def enabled() -> bool:
-    return get_settings().footprint_guard_enabled
+def enabled(session: Session | None = None) -> bool:
+    return bool(effective("footprint_guard_enabled", session))
 
 
 def contact_names(session: Session) -> set[str]:
@@ -54,7 +54,7 @@ def unknown_names(session: Session, text: str) -> list[str]:
 
 def assess(session: Session, *, kind: str, text: str, requester: Any = None) -> dict[str, Any]:
     """Extra approval-payload fields (empty when the guard is off or nothing was found); audits what it finds."""
-    if not enabled():
+    if not enabled(session):
         return {}
     out: dict[str, Any] = {}
     if kind in CREATION_RULES:
