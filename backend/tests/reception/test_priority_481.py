@@ -149,6 +149,7 @@ def test_three_senders_interleaved_never_see_each_other(owner_world, ava, script
     for n, who in enumerate(list(PEOPLE) * 2):
         prompt = script.systems[n] + str(script.messages[n])
         assert secrets[who] in prompt
+        assert "People waiting" not in prompt and "promised a reply" not in prompt  # owner-only lines
         for other, token in secrets.items():
             if other != who:
                 assert token not in prompt
