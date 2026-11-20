@@ -95,7 +95,8 @@ def app(agent):
 def _owner(app, name: str, email: str) -> TestClient:
     c = TestClient(app, headers={"X-Requested-With": "superaide"})
     assert c.post("/auth/signup", json={"name": name, "email": email, "password": PASSWORD}).status_code == 200
-    assert c.post("/app/hire", json={"agent": "ava", "accepted_notice": True}).status_code == 200
+    r = c.post("/app/hire", json={"agent": "ava", "accepted_notice": True})
+    assert r.status_code == 200, (r.text, dict(c.cookies))
     return c
 
 
@@ -159,7 +160,9 @@ def audits(action: str, email: str = EMAIL) -> list[dict[str, Any]]:
 
 def test_connect_needs_installing_and_the_vault_holds_the_token(app, fake):
     c = _owner(app, "Jordan Whitfield", EMAIL)
-    st = c.get("/app/homeassistant").json()
+    r = c.get("/app/homeassistant")
+    assert r.status_code == 200, r.text
+    st = r.json()
     assert st["installed"] is False and st["connected"] is False and st["available"] is True
     assert c.post("/app/homeassistant/connect", json={"url": ADDRESS, "token": TOKEN}).status_code == 409
     install(c)

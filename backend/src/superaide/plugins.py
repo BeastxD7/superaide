@@ -23,9 +23,11 @@ import superaide.integrations.linear.skill  # noqa: F401  (the Linear executors)
 import superaide.integrations.mcp.tools  # noqa: F401  (EXECUTORS["mcp_tool_call"])
 <<<<<<< HEAD
 import superaide.integrations.notion.skill  # noqa: F401  (the Notion executors)
+import superaide.integrations.homeassistant.skill  # noqa: F401  (the Home Assistant executor)
 =======
 import superaide.integrations.homeassistant.skill  # noqa: F401  (the Home Assistant executor)
->>>>>>> a91a8a4b (feat(integrations): Home Assistant capability (self-hosted, allowlisted, every action approved) (#670))
+import superaide.integrations.mcp.tools  # noqa: F401  (EXECUTORS["mcp_tool_call"])
+>>>>>>> 77ab55b9 (chore(integrations): sort plugin imports, clearer failure messages in HA tests (#670))
 import superaide.memory.knowledge.connector_facts  # noqa: F401  (subscribes to SkillRemoved, CalendarEventsRead, MailIngested)
 import superaide.reception.booking  # noqa: F401  (EXECUTORS["visitor_booking"])
 import superaide.reception.relay  # noqa: F401  (EXECUTORS["relay_message"])
