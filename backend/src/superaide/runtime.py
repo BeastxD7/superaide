@@ -85,9 +85,10 @@ class Runtime:
         if self.fixed is not None or not listen:
             self.get_agent()
             return {}
-        from superaide.platform.tenancy.endpoints import sync_slack
+        from superaide.platform.tenancy.endpoints import sync_discord, sync_slack
 
         started: dict[str, bool] = {"slack": bool(self.runner.ensure_slack_apps(sync_slack()))}
+        started["discord"] = bool(self.runner.ensure_discord(sync_discord()))
         bots = sync_telegram()  # each owner's own bot, registered to their instance
         base = self.settings.telegram_webhook_base_url
         if base:

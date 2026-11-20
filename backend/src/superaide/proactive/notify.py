@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from superaide.app.accounts import web_message
-from superaide.channels import health
+from superaide.channels import health, registry
 from superaide.channels.base import MESSENGER_FACTORIES, bot_id
 from superaide.identity.models import ChannelIdentity, Person
 from superaide.jobs import queue as jobs
@@ -29,9 +29,9 @@ from superaide.proactive.models import NotificationDelivery
 log = logging.getLogger(__name__)
 
 
-EXTERNAL = ("telegram", "slack")  # channels a message can be pushed to besides the app
+EXTERNAL = registry.providers()  # channels a message can be pushed to besides the app
 CHANNELS = ("default", "app", *EXTERNAL)
-CHANNEL_NAMES = {"app": "the app", "telegram": "Telegram", "slack": "Slack"}
+CHANNEL_NAMES = {"app": "the app", **registry.names()}
 NOTE_EVERY = timedelta(hours=3)  # at most one "couldn't send this on X" note per channel in this window
 
 
@@ -62,7 +62,7 @@ def rejected_channels(session: Session) -> list[str]:
 
 
 def messenger_for(provider: str) -> Any:
-    """A sender for Telegram or Slack with the bot token saved in the app, or None without one."""
+    """A sender for Telegram, Slack or Discord with the bot token saved in the app, or None without one."""
     from superaide.identity.vault.store import runtime_settings
     from superaide.platform.sandbox_guard import active as sandbox_active
 
@@ -73,6 +73,8 @@ def messenger_for(provider: str) -> Any:
         return MESSENGER_FACTORIES["telegram"](settings.telegram_bot_token)
     if provider == "slack" and settings.slack_bot_token:
         return MESSENGER_FACTORIES["slack"](settings.slack_bot_token)
+    if provider == "discord" and settings.discord_bot_token:
+        return MESSENGER_FACTORIES["discord"](settings.discord_bot_token)
     return None
 
 

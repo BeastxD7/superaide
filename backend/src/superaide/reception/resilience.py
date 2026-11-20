@@ -25,7 +25,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from superaide.channels import health
+from superaide.channels import health, registry
 from superaide.jobs import queue as jobs
 from superaide.jobs.models import Job
 from superaide.memory.models import Context, Event
@@ -41,7 +41,7 @@ OK, BUDGET, ERROR, PAUSED = "ok", "budget", "error", "paused"
 # A failure that is not seen again is forgotten after this long (every visitor message tests the model again).
 EXPIRES = {ERROR: timedelta(minutes=30), BUDGET: timedelta(minutes=60)}
 LISTED_FOR = timedelta(days=7)
-CHANNEL_NAMES = {"telegram": "Telegram", "slack": "Slack"}
+CHANNEL_NAMES = registry.names()
 
 
 def record_model(session: Session, status: str, detail: str = "") -> None:

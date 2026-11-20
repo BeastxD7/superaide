@@ -24,6 +24,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from superaide.channels import registry
 from superaide.reception.models import ReceptionMessage
 
 WAITING = timedelta(days=30)  # an open message older than this is "unanswered since <date>", not "waiting"
@@ -31,7 +32,7 @@ MAX_PEOPLE = 15
 MAX_TRANSCRIPT = 10
 EXCERPT_CHARS = 140
 QUOTE_CHARS = 1500
-CHANNEL = {"telegram": "Telegram", "slack": "Slack"}
+CHANNEL = registry.names()
 QUOTE_MARK = "written by someone Ava doesn't know"  # in a result that holds their words
 _ORDER = {"low": 0, "normal": 1, "urgent": 2, "unverified": 3}
 _CONTROL = re.compile(r"[\x00-\x1f\x7f  ]+")

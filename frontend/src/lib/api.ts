@@ -50,8 +50,11 @@ export type Me = {
     slack: boolean
     // The Slack app is connected, whether or not the owner's own Slack account is linked. Optional: an older API omits it.
     slack_available?: boolean
+    // Discord, like Slack: optional, an older API omits it.
+    discord?: boolean
+    discord_available?: boolean
     // Whether Telegram and Slack still accept the saved token. Optional: an older API doesn't send it.
-    health?: Partial<Record<'telegram' | 'slack', { status: 'ok' | 'auth_failed' | 'unreachable'; missing_scopes?: string[] }>>
+    health?: Partial<Record<'telegram' | 'slack' | 'discord', { status: 'ok' | 'auth_failed' | 'unreachable'; missing_scopes?: string[] }>>
   }
 }
 

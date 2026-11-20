@@ -321,6 +321,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
             # the owner on that channel.
             telegram_on = bool(settings.telegram_bot_token)
             slack_on = slack_connected(settings)
+            discord_on = bool(settings.discord_bot_token)
             return {
                 "person": {"id": str(person.id), "name": person.display_name},
                 "agent": {"name": settings.agent_name, "role": "Personal assistant", "stage": "Infant"},
@@ -341,6 +342,8 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
                     "slack": "slack" in providers and slack_on,
                     # The Slack app is connected (its account may still be unlinked), like telegram_available.
                     "slack_available": slack_on,
+                    "discord": "discord" in providers and discord_on,
+                    "discord_available": discord_on,
                     # Whether each service still accepts our token (stored, never fetched here): "Linked to
                     # you" on Home means nothing if Telegram rejects the bot token.
                     "health": {p: health.get(s, p) for p in health.PROVIDERS},

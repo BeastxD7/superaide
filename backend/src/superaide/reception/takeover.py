@@ -29,6 +29,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from superaide.channels import registry
 from superaide.identity.models import Person
 from superaide.jobs import queue as jobs
 from superaide.memory.models import Context, Event
@@ -192,7 +193,7 @@ def _expire_job(session: Session, job: Any) -> None:
 def is_visitor_context(session: Session, ctx: Context, owner_id: uuid.UUID) -> bool:
     """A one-to-one conversation on Telegram or Slack in which someone other than the owner has written. The owner's own
     conversations (only they write there) and rooms are never taken over."""
-    if ctx.kind != "dm" or ctx.provider not in ("telegram", "slack"):
+    if ctx.kind != "dm" or ctx.provider not in registry.providers():
         return False
     other = session.scalar(
         select(Event.id)

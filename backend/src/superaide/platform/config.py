@@ -340,6 +340,9 @@ class Settings(BaseSettings):
     slack_app_token: str = ""
     slack_signing_secret: str = ""
     slack_team_id: str = ""  # your workspace; users from any other team are external
+    # Discord: the bot token of the owner's own Discord application. Direct messages only; the gateway listener starts
+    # when a token is present (Connections or here), so there is no second switch (ADR 0016).
+    discord_bot_token: str = ""
 
     # Admin API used by the dashboard
     admin_token: str = Field(default="", description="Bearer token for /api/*")

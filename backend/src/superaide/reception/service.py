@@ -32,6 +32,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from superaide.channels import registry
 from superaide.channels.base import InboundMessage
 from superaide.identity.models import Person
 from superaide.identity.resolver import Sender
@@ -44,7 +45,7 @@ from superaide.reception.models import ReceptionMessage, ReceptionSettings
 
 log = logging.getLogger(__name__)
 
-PROVIDERS = ("telegram", "slack")
+PROVIDERS = registry.providers()
 GREETING_START = "Hi, I'm "  # greeting() always opens with this
 CLAIM_NOTE = (
     "If we already work together and you've linked another channel, I've sent a code there: type it here to "
@@ -104,7 +105,7 @@ SEVERE_NOTE_EVERY = timedelta(minutes=5)
 NOTE_EVERY = timedelta(minutes=15)
 NOTES_PER_HOUR = 3  # owner notifications one sender can cause in an hour: code's cap, whatever the message says (#477)
 URGENT_RANKS = ("urgent", "unverified")
-CHANNEL = {"telegram": "Telegram", "slack": "Slack"}
+CHANNEL = registry.names()
 
 
 def settings_for(session: Session, owner: Person) -> ReceptionSettings:

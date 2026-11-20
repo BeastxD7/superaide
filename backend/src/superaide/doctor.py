@@ -385,6 +385,28 @@ def slack(ctx: Context) -> list[Result]:
     return _ok(name)
 
 
+@check("Discord")
+def discord(ctx: Context) -> list[Result]:
+    from superaide.identity.vault.api import CheckFailed, check_discord
+
+    name = "Discord bot token"
+    if not ctx.settings.discord_bot_token:
+        return [Result(name, OK, "Not set (Discord is optional).")]
+    try:
+        check_discord(ctx.settings.discord_bot_token, ctx.client())
+    except CheckFailed as exc:
+        return [
+            Result(
+                name,
+                FAIL,
+                str(exc),
+                "Reset the token on the Bot page of your Discord application and put it in DISCORD_BOT_TOKEN "
+                "(or reconnect Discord in the app).",
+            )
+        ]
+    return _ok(name)
+
+
 def _origin(url: str) -> str:
     u = urlsplit(url.strip())
     return f"{u.scheme}://{u.netloc}".lower() if u.scheme and u.netloc else ""

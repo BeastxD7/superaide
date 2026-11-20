@@ -56,6 +56,8 @@ class ChannelRunner:
         # One Socket Mode connection per owner's own Slack app, its events handled in that owner's instance.
         self._apps: dict[str, tuple[Any, Any]] = {}  # app token -> (scope, _Held handler)
         self._slack: tuple[tuple[str, str], Any] | None = None
+        # One gateway connection per owner's own Discord bot, its messages handled in that owner's instance.
+        self._discord: dict[str, tuple[Any, Any, Any]] = {}  # bot token -> (scope, gateway, listener lock)
 
     def ensure(self, settings: Settings) -> dict[str, bool]:
         """Start, restart or stop listeners to match these settings."""
@@ -141,8 +143,43 @@ class ChannelRunner:
                 self._apps[app] = (scope, _Held(handler, lock))
             return sorted(slack_key(apps[a][2], a) for a in self._apps if a in apps)
 
+    def ensure_discord(self, bots: dict[str, Any]) -> list[str]:
+        """Exactly one gateway connection per bot token in `bots` (token -> instance scope). Returns the bot ids
+        connected here. A gateway that gave up (token refused) is replaced only when its token changes."""
+        from superaide.channels.discord import bot_id_of, gateway
+        from superaide.platform.tenancy.context import use_instance
+
+        with self._lock:
+            for token, (scope, gw, lock) in list(self._discord.items()):
+                if token not in bots or bots[token] != scope:
+                    gw.close()
+                    lock.close()
+                    del self._discord[token]
+            for token, scope in bots.items():
+                if token in self._discord:
+                    continue
+                bot = bot_id_of(token) or hashlib_key(token)
+                lock = claim_listener(f"discord:{bot}")
+                if lock is None:
+                    log.info("Discord bot %s listens in another process; skipped here", bot)
+                    continue
+
+                def in_scope(msg: InboundMessage, scope: Any = scope) -> Any:
+                    with use_instance(scope):  # the gateway calls back on its own threads: say whose it is
+                        return self.handle(msg)
+
+                with use_instance(scope):
+                    gw = gateway(token, in_scope)
+                    gw.connect()
+                self._discord[token] = (scope, gw, lock)
+            return sorted(bot_id_of(t) or hashlib_key(t) for t in self._discord if t in bots)
+
     def stop(self) -> None:
         with self._lock:
+            for _, gw, lock in self._discord.values():
+                gw.close()
+                lock.close()
+            self._discord.clear()
             self._ensure_telegram("")
             self._ensure_slack("", "", "")
             for _, stop, _ in self._bots.values():
@@ -205,6 +242,12 @@ class ChannelRunner:
             else:
                 health.record("slack", health.OK)
                 scopes.validate_and_record(bot)
+
+
+def hashlib_key(token: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
 
 
 class _Held:

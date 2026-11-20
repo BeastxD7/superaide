@@ -26,6 +26,7 @@ from superaide.brain.llm import OnEvent as Emit
 from superaide.brain.spend.budget import AgentFrozen, BudgetExceeded
 from superaide.brain.turn import TurnOutput, build_messages, build_system
 from superaide.channels import api as attachments
+from superaide.channels import registry
 from superaide.channels.base import InboundMessage, Messenger
 from superaide.channels.format import strip_citations
 from superaide.channels.health import DeliveryFailed
@@ -633,7 +634,7 @@ class Agent:
     # --- linked accounts on an unconfirmed endpoint ------------------------------
 
     def _unconfirmed_reply(self, sender: Sender, provider: str) -> str:
-        where, what = ("Slack", "app") if provider == "slack" else ("Telegram", "bot")
+        where, what = registry.display(provider), "app" if provider == "slack" else "bot"
         steps = f"open Superaide → Connections → {where} → Confirm this {what}."
         if sender.unconfirmed == "stale":
             return f"It's been a while. To keep your chats private, confirm it's you: {steps}"
@@ -1138,7 +1139,7 @@ class Agent:
         # marks are dropped so they don't point at nothing.
         sources = (meta or {}).get("sources") or None
         wire = text
-        if to is not None and ctx.provider in {"telegram", "slack"}:
+        if to is not None and ctx.provider in registry.providers():
             from superaide.identity.principal import card
 
             wire = text + card.footer(s, channel=ctx.provider, to=to)
@@ -1172,7 +1173,7 @@ class Agent:
             meta=meta,
             external_id=posted if isinstance(posted, str) and not failed_kind else "",
         )
-        if failed_kind and (retry or to is not None) and ctx.provider in {"telegram", "slack"}:
+        if failed_kind and (retry or to is not None) and ctx.provider in registry.providers():
             # A visitor's reply is queued and retried with back-off (#503); the owner's own replies are in the app.
             from superaide.reception.api import queue_visitor_reply
 

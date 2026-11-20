@@ -27,6 +27,7 @@ from superaide.brain.llm import LLM, StepResult, SystemBlock
 from superaide.brain.providers.thinking import strip_think
 from superaide.brain.spend.budget import BudgetExceeded
 from superaide.brain.turn import load_charter
+from superaide.channels import registry as channel_registry
 from superaide.channels.api import CHANNEL_ACTIVITY_TOOL, ROOM_MARK, channel_activity_report, channel_hours
 from superaide.identity.resolver import Sender
 from superaide.intentions import service as intentions
@@ -1616,7 +1617,7 @@ class OwnerTurn:
         from superaide.memory.models import Context
 
         provider = self.s.scalar(select(Context.provider).where(Context.id == self.inbound.context_id))
-        return provider if provider in {"telegram", "slack"} else ""
+        return provider if provider in channel_registry.providers() else ""
 
     def _typed_by_owner(self) -> str:
         """What the owner typed in this conversation (this message and the owner's recent ones in this same
