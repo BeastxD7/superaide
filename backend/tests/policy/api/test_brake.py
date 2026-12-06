@@ -36,6 +36,8 @@ def stamp(n: int = 10, seconds: float = 1.0) -> None:
 
 
 def test_off_by_default_nothing_changes(owner):
+    # New owners start on the standard profile, which has the brake on (#406); this is the relaxed profile.
+    assert owner.put("/app/profile", json={"profile": "relaxed"}).status_code == 200
     stamp()
     pending = add("publish_post", seconds=0, pending=True)
     r = owner.post(f"/app/approvals/{pending}/approve")

@@ -35,6 +35,7 @@ from superaide.memory.models import Context, Event
 from superaide.platform.audit import audit
 from superaide.platform.config import get_settings
 from superaide.policy import kinds
+from superaide.policy.api import effective
 
 log = logging.getLogger(__name__)
 
@@ -204,7 +205,7 @@ def decide_in_chat(
             return Reply(
                 f"I can't approve that here: {why}. Open Approvals in the app to decide it.", notes=["app_only"]
             )
-        if get_settings().rubber_stamp_brake_enabled and (
+        if effective("rubber_stamp_brake_enabled", session) and (
             held := brake.check(session, approval, approve=True, reason=None)
         ):
             audit(session, "policy", "approval_chat_refused", approval_id=approval.id, via=via, reason="brake")

@@ -37,7 +37,7 @@ export function BreakGlass({ conn, onOpen }: { conn: Connection; onOpen: (access
           {!instances.data?.length && <option value="">The server's first Ava (nobody has hired yet)</option>}
           {(instances.data ?? []).map((i) => (
             <option key={i.id} value={i.id}>
-              {i.agent} · since {ago(i.since)} · {i.counts.memories} memories · {i.id.slice(0, 8)}
+              {i.agent} · since {ago(i.since)} · {i.counts.memories} memories · profile {i.profile ?? 'not chosen'} · {i.id.slice(0, 8)}
             </option>
           ))}
         </select>

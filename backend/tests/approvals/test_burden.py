@@ -201,7 +201,7 @@ def test_the_owner_card_route(owner):
     decided_event("gmail_send", "approve", 12, opened=True, since_opened_s=9)
     body = owner.get("/app/approvals/burden").json()
     assert body["totals"]["decided"] == 1 and body["window_weeks"] == 8 and body["quick_ms"] == 2000
-    assert body["brake_enabled"] is False
+    assert body["brake_enabled"] is True  # a new owner is on the standard profile, which has the brake on (#406)
     assert owner.get("/app/approvals/burden?weeks=0").status_code == 422
     assert owner.get("/app/approvals/burden?weeks=27").status_code == 422
 

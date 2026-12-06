@@ -55,6 +55,7 @@ from superaide.platform.config import Settings, get_settings
 from superaide.platform.db.models import AuditLog
 from superaide.platform.db.session import session_scope
 from superaide.policy.actions import decide
+from superaide.policy.api import effective
 from superaide.policy.killswitch import is_frozen
 
 log = logging.getLogger(__name__)
@@ -936,7 +937,7 @@ class Agent:
         if timeline.labels:
             meta["other_channels"] = len(timeline.labels)  # turns from other channels this reply saw
         reply = strip_label(result.text)
-        if self.settings.second_opinion_enabled and brain_ready(self.settings) and not shared:
+        if effective("second_opinion_enabled", s) and brain_ready(self.settings) and not shared:
             from superaide.trust.second_opinion import review
 
             reply = review(self, s, sender.person, msg.text, reply)

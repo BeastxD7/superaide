@@ -2323,6 +2323,25 @@
         "title": "PriceBody",
         "type": "object"
       },
+      "ProfileBody": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "enum": [
+              "strict",
+              "standard",
+              "relaxed"
+            ],
+            "title": "Profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile"
+        ],
+        "title": "ProfileBody",
+        "type": "object"
+      },
       "ProviderBody": {
         "properties": {
           "api_key": {
@@ -15837,6 +15856,82 @@
         "summary": "How my cards are doing",
         "tags": [
           "Owner: principal card"
+        ]
+      }
+    },
+    "/app/profile": {
+      "get": {
+        "description": "The three profiles, what each sets, the one you chose and what is in force for each switch.",
+        "operationId": "get_profile_app_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Profile App Profile Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Your settings profile",
+        "tags": [
+          "Owner: Settings"
+        ]
+      },
+      "put": {
+        "description": "strict, standard or relaxed. Never weakens identity, who may see what or the need for your yes.",
+        "operationId": "put_profile_app_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Profile App Profile Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Choose your settings profile",
+        "tags": [
+          "Owner: Settings"
         ]
       }
     },
