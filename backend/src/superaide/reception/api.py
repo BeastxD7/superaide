@@ -5,6 +5,7 @@ from superaide.reception.card import FIELDS, HELP, PLACE, RULES, SETTINGS_PATH
 from superaide.reception.inbox import INBOX_TOOL, QUOTE_MARK, awareness_line
 from superaide.reception.inbox import referents as inbox_referents
 from superaide.reception.inbox import report as inbox_report
+from superaide.reception.quality import denies_memory
 from superaide.reception.relay import RELAY_TOOL
 from superaide.reception.relay import pending_sentences as relay_pending
 from superaide.reception.relay import request as relay_request
@@ -18,6 +19,7 @@ from superaide.reception.resilience import status as outage_status
 from superaide.reception.service import first_name_shared, set_first_name_shared, share_card_state
 
 __all__ = [
+    "denies_memory",
     "sandbox_active",
     "MODEL_BUDGET",
     "MODEL_ERROR",
