@@ -61,6 +61,11 @@ KINDS: dict[str, KindInfo] = {
     "drive_append_doc": KindInfo(
         "Add text to a Google Doc", "Adds exactly the text shown to the end of that Doc (a Doc Ava made).", True
     ),
+    "ha_call_service": KindInfo(
+        "Control a device in Home Assistant",
+        "Runs exactly the action shown on that one device in your Home Assistant.",
+        True,
+    ),
     "ask_reply": KindInfo(
         "Reply to someone from your Ask link",
         "Marks the request answered and gives you the text; you send it yourself (Superaide cannot send it).",

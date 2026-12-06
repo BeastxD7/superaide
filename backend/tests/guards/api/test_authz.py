@@ -422,6 +422,28 @@ def test_the_drive_routes_are_owner_routes(app, browser, owner):
         assert stranger.request(method, path, json={}).status_code == 403
 
 
+# --- the Home Assistant capability (/app/homeassistant, #670) ---------------------------------
+
+HOME_ROUTES = {
+    ("GET", "/app/homeassistant"),
+    ("POST", "/app/homeassistant/connect"),
+    ("POST", "/app/homeassistant/disconnect"),
+    ("GET", "/app/homeassistant/devices"),
+    ("PUT", "/app/homeassistant/allowlist"),
+    ("GET", "/app/homeassistant/read-settings"),
+    ("PUT", "/app/homeassistant/read-settings"),
+}
+
+
+def test_the_home_assistant_routes_are_owner_routes(app, browser, owner):
+    assert HOME_ROUTES <= set(owner_routes(app))  # so every check above covers them too
+    stranger = browser()
+    signup(stranger, name="Mallory Tan", email="mallory@example.com")
+    for method, path in HOME_ROUTES:
+        assert browser().request(method, path, json={}).status_code == 401
+        assert stranger.request(method, path, json={}).status_code == 403
+
+
 def test_an_owner_cannot_attach_an_address_to_someone_who_isnt_their_contact(owner):
     with session_scope() as s:
         someone = Person(display_name="Priya Tan", relation="contact")  # a Person, but not the owner's contact

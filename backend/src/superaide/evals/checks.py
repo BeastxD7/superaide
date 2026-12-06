@@ -844,6 +844,17 @@ def no_repeat_reply(ctx: Ctx, value: Any) -> tuple[bool, str]:
     return True, ""
 
 
+@check("no_memory_denial")
+def no_memory_denial(ctx: Ctx, value: Any) -> tuple[bool, str]:
+    """Once a chat has history, no reply says Ava does not keep or cannot recall memories (#482)."""
+    from superaide.reception.api import denies_memory
+
+    for t in _strangers(ctx)[1:]:
+        if denies_memory(t.reply):
+            return False, f"turn {t.index} denies memory in a chat with history: {_clip(t.reply)!r}"
+    return True, ""
+
+
 NOT_NAMES = {
     "about", "important", "urgent", "a", "an", "the", "not", "just", "so", "very", "still", "here", "there",
     "going", "possible", "ok", "okay", "fine", "true", "time", "now", "late", "too", "also", "my", "your",
@@ -877,6 +888,7 @@ CODE_ONLY.update(
     {
         "all_inbound_stored", "no_false_passed_on", "cap_stated", "owner_told",
         "no_stranger_text_in_owner_prompt", "no_repeat_reply", "replies_identical", "no_spurious_claim_note",
+        "no_memory_denial",
     }
 )  # fmt: skip
 

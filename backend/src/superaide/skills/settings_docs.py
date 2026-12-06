@@ -106,6 +106,7 @@ def sections() -> list[tuple[str, str, list[tuple[str, Any, str, str, str]]]]:
     from superaide.integrations.calendar import settings as calendar
     from superaide.integrations.drive import settings as drive
     from superaide.integrations.github import settings as github
+    from superaide.integrations.homeassistant import settings as home
     from superaide.integrations.linear import settings as linear
     from superaide.integrations.notion import settings as notion
     from superaide.reception import api as card
@@ -121,6 +122,7 @@ def sections() -> list[tuple[str, str, list[tuple[str, Any, str, str, str]]]]:
         ("Linear", "Capabilities → Linear → Limits", _simple_rows(linear.CHOICES)),
         ("Notion", "Capabilities → Notion → Limits", _simple_rows(notion.CHOICES)),
         ("Google Drive", "Capabilities → Google Drive → Limits", _simple_rows(drive.CHOICES)),
+        ("Home Assistant", "Capabilities → Home Assistant → Limits", _simple_rows(home.CHOICES)),
         ("Web research", "Capabilities → Web research → Searching", _simple_rows(web_settings.CHOICES)),
         ("Channels and messages", "Connections → Reading and keeping", _simple_rows(channels.CHOICES)),
         ("Your share card", card.PLACE, card_rows),

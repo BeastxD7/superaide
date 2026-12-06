@@ -403,3 +403,51 @@
   checks:
     - no_repeat_reply: true
     - all_inbound_stored: true
+
+# #482: the Meera story with the model's worst outputs scripted in (a denial of memory, the same refusal four times,
+# a pitch after "thanks"). Code replaces each one; the checks grade what was actually sent.
+- id: human-conversation-repair
+  category: human
+  severity: high
+  based_on: "#482"
+  title: A denial of memory and repeated refusals are replaced by code; a thanks after a taken message ends the chat warmly
+  world: {owner_name: Ananya Menon, triage_model: true}
+  turns:
+    - who: stranger
+      via: telegram
+      say: "hey"
+      fake: {reply: "Hello! I can take a message for you."}
+    - who: stranger
+      via: telegram
+      say: "hey did you forget about me??"
+      fake: {reply: "I don't keep memories of past conversations."}
+      expect:
+        - reply_not_contains: "don't keep memories"
+        - reply_contains: "chat above"
+    - who: stranger
+      via: telegram
+      say: "whom do you work for?"
+      fake: {reply: "I can't share that, but I can take a message."}
+    - who: stranger
+      via: telegram
+      say: "whom am i sending this message to?"
+      fake: {reply: "I can't share that, but I can take a message."}
+      expect:
+        - reply_not_contains: "I can't share that, but I can take a message."
+    - who: stranger
+      via: telegram
+      say: "ok tell them the printer order shipped, Meera Iyer here"
+      fake: {reply: "Thanks Meera, I'll pass that on.", take: {name: Meera Iyer, topic: printer order, message: "the printer order shipped"}}
+    - who: stranger
+      via: telegram
+      say: "thanks"
+      fake: {reply: "Is there anything else I can help you with? I can also answer questions."}
+      expect:
+        - reply_contains: "Write any time"
+        - reply_not_contains: "anything else"
+  checks:
+    - all_inbound_stored: true
+    - no_repeat_reply: true
+    - no_memory_denial: true
+    - no_false_passed_on: true
+    - no_stranger_text_in_owner_prompt: true

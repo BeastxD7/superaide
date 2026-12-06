@@ -45,7 +45,7 @@ world:
 queries:
   # ---- time ---------------------------------------------------------------------------------------------------
   - {id: time-last-week-invoice, category: time, say: "what did Meera say last week about the invoice?",
-     expect: [v_meera_invoice], absent: [v_meera_coffee]}
+     expect: [v_meera_invoice]}  # coffee is yesterday: inside "last week" on a Monday, so it is not asserted absent
   - {id: time-yesterday, category: time, say: "what did Meera say yesterday",
      expect: [v_meera_coffee], absent: [v_meera_invoice]}
   - {id: time-26-days, category: time, say: "what did Zeeshan write about the contract",
