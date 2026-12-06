@@ -42,7 +42,10 @@ def ask(world: retrieval.World, who: str, query: str, **kw: Any) -> tuple[list[s
 
 def test_last_week_invoice_is_first_and_the_coffee_message_is_absent(world):
     keys, _ = ask(world, "owner", "what did Meera say last week about the invoice?")
-    assert keys[0] == "v_meera_invoice" and "v_meera_coffee" not in keys
+    assert keys[0] == "v_meera_invoice"
+    # On a Monday yesterday (Sunday) is the last day of last week, so the coffee message is legitimately in range.
+    if datetime.now(ZoneInfo(TZ)).weekday() != 0:
+        assert "v_meera_coffee" not in keys
 
 
 def test_yesterday_returns_the_coffee_message_first(world):
