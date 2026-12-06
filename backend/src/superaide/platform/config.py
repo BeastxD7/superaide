@@ -413,6 +413,10 @@ class Settings(BaseSettings):
     # ability check, recommendation) that code validates; propose_action is refused without one, and the plan is shown
     # beside the approval. The model proposes, code decides.
     task_protocol_enabled: bool = True
+    # Task protocol stages 7-9 (#330): after an approved errand code records decision, act and verify on the approval.
+    # Hours until a follow-up is due: a carried-out send that expects an answer then also books a follow-up on the
+    # owner's commitments ledger (#480), owed by Ava. 0 (default) books none: how long to wait is the owner's call.
+    task_follow_up_hours: int = 0
     # One Good Question (#121, tracking #142). Off: /app/question answers 404. On: Ava may ask the owner at most
     # one clarifying question a day (a database rule), chosen in code by uncertainty times impact.
     one_good_question_enabled: bool = False

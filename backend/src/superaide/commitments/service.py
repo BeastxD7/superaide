@@ -149,6 +149,27 @@ def from_relay(
     return c
 
 
+def from_protocol(
+    session: Session, owner: Person, *, approval_id: uuid.UUID, goal: str, due_at: datetime,
+    now: datetime | None = None,
+) -> Commitment:  # fmt: skip
+    """The task protocol's follow-up (#330): an open commitment owed by Ava, once per approval."""
+    now = now or datetime.now(UTC)
+    existing = session.scalar(select(Commitment).where(Commitment.source_approval_id == approval_id))
+    if existing is not None:
+        return existing
+    c = Commitment(
+        owner_person_id=owner.id, debtor="ava", creditor_label="",
+        text=f"Check for an answer: {plain(goal, MAX_TEXT - 20)}"[:MAX_TEXT], due_at=due_at, state="open",
+        source="protocol", source_approval_id=approval_id,
+    )  # fmt: skip
+    session.add(c)
+    session.flush()
+    _schedule(session, c, now)
+    audit(session, "commitments", "created", commitment_id=c.id, source="protocol", due_at=due_at.isoformat())
+    return c
+
+
 def create(
     session: Session, owner: Person, *, text: str, due_at: datetime, who: str = "", debtor: str = "owner",
     now: datetime | None = None,
