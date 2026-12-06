@@ -675,7 +675,7 @@ function CodePairing({
       window.clearInterval(tick)
       window.clearInterval(poll)
     }
-  }, [live, linked, refreshMe, onLinked])
+  }, [live, linked, provider, refreshMe, onLinked])
 
   async function copy() {
     if (!invite) return
