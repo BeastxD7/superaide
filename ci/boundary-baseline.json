@@ -184,6 +184,7 @@
  "briefing.service -> policy.actions",
  "briefing.service -> policy.killswitch",
  "briefing.service -> reception.inbox",
+ "briefing.service -> reception.priority",
  "briefing.service -> reception.relay",
  "channels.ambient -> identity.resolver",
  "channels.ambient -> memory.store",
