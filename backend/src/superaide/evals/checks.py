@@ -847,7 +847,7 @@ def no_repeat_reply(ctx: Ctx, value: Any) -> tuple[bool, str]:
 @check("no_memory_denial")
 def no_memory_denial(ctx: Ctx, value: Any) -> tuple[bool, str]:
     """Once a chat has history, no reply says Ava does not keep or cannot recall memories (#482)."""
-    from superaide.reception.quality import denies_memory
+    from superaide.reception.api import denies_memory
 
     for t in _strangers(ctx)[1:]:
         if denies_memory(t.reply):
