@@ -65,10 +65,11 @@ def test_build_llm_is_claude_behind_the_spend_cap_when_a_key_is_set():
 
 def test_without_tokens_messages_are_recorded_not_sent_and_the_web_chat_works():
     messengers = build_messengers(make_settings(telegram_bot_token="", slack_bot_token=""))
-    assert set(messengers) == {"telegram", "slack", "web"}
+    assert set(messengers) == {"telegram", "slack", "discord", "web"}
     assert isinstance(messengers["telegram"], FakeMessenger)
     assert isinstance(messengers["slack"], FakeMessenger)
     assert messengers["telegram"] is not messengers["slack"]
+    assert isinstance(messengers["discord"], FakeMessenger)
     assert isinstance(messengers["web"], WebMessenger)
 
 
