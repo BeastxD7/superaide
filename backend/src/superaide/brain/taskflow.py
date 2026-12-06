@@ -18,10 +18,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from superaide.approvals import quote
+from superaide.approvals.api import outcome_of
 from superaide.approvals.models import Approval
 from superaide.brain.taskplan import TaskPlan
 from superaide.contracts.events import ApprovalDecided, bus
@@ -75,7 +74,7 @@ def conclude(plan: TaskPlan, *, kind: str, approved: bool, result: str, follow_u
         return {"stage": stage, "stages": [*stages, stage], "goal": plan.goal}
     stage = advance(stage, "act")
     stages.append(stage)
-    if quote.outcome_of(result) == "failed" or result.startswith("Prepared, not run"):
+    if outcome_of(result) == "failed" or result.startswith("Prepared, not run"):
         stage = advance(stage, "failed")
         return {"stage": stage, "stages": [*stages, stage], "goal": plan.goal, "verified": False}
     stage = advance(stage, "verify")
@@ -91,33 +90,21 @@ def conclude(plan: TaskPlan, *, kind: str, approved: bool, result: str, follow_u
 
 def schedule_follow_up(session: Session, approval: Approval, now: datetime | None = None) -> Any:
     """Book the follow-up as an Ava-owed commitment on the owner's ledger (#480), once per approval."""
-    from superaide.commitments.models import Commitment
-    from superaide.commitments.service import MAX_LABEL, MAX_TEXT, _schedule, plain
+    from superaide.commitments.api import from_protocol
     from superaide.identity.models import Person
 
     task = (approval.payload or {}).get("task") or {}
     hours = task.get("follow_up_in_hours")
     if task.get("stage") != "follow_up" or not hours or approval.requested_by_person_id is None:
         return None
-    existing = session.scalar(select(Commitment).where(Commitment.source_approval_id == approval.id))
-    if existing is not None:
-        return existing
     owner = session.get(Person, approval.requested_by_person_id)
     if owner is None:
         return None
     now = now or datetime.now(UTC)
-    due = now + timedelta(hours=int(hours))
-    goal = plain(str(task.get("goal") or ""), MAX_TEXT - 20)
-    c = Commitment(
-        owner_person_id=owner.id, debtor="ava", creditor_label=plain("", MAX_LABEL),
-        text=f"Check for an answer: {goal}"[:MAX_TEXT], due_at=due, state="open", source="protocol",
-        source_approval_id=approval.id,
+    return from_protocol(
+        session, owner, approval_id=approval.id, goal=str(task.get("goal") or ""),
+        due_at=now + timedelta(hours=int(hours)), now=now,
     )  # fmt: skip
-    session.add(c)
-    session.flush()
-    _schedule(session, c, now)
-    audit(session, "commitments", "created", commitment_id=c.id, source="protocol", due_at=due.isoformat())
-    return c
 
 
 def finish(session: Session, approval: Approval, *, approved: bool, result: str) -> None:
