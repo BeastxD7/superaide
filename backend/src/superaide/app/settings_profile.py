@@ -21,7 +21,7 @@ from superaide.identity.auth.routes import reject_nul_text, require_csrf_header
 from superaide.platform.audit import audit
 from superaide.platform.db.models import AuditLog
 from superaide.platform.db.session import session_scope
-from superaide.policy import profiles
+from superaide.policy.api import profiles
 
 EVENT = "settings_profile_changed"
 

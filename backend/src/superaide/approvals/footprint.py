@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from superaide.identity.models import Person
 from superaide.platform.audit import audit
-from superaide.policy.profiles import effective
+from superaide.policy.api import effective
 from superaide.policy.registry import CREATION_RULES
 
 # Kinds whose text goes to or about someone else.

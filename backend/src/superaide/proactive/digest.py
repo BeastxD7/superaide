@@ -165,7 +165,7 @@ def compose(
         lines.append(heading)
         lines += [f"- {i.due_at.astimezone(zone(tz)):%H:%M} {i.text}" for i in due]
 
-    from superaide.policy.profiles import effective
+    from superaide.policy.api import effective
 
     if slot == "morning" and local.weekday() == 0 and effective("second_opinion_enabled", session):  # Mondays
         from superaide.trust.second_opinion import agreement_line

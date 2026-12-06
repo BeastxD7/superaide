@@ -55,8 +55,8 @@ from superaide.platform.config import Settings, get_settings
 from superaide.platform.db.models import AuditLog
 from superaide.platform.db.session import session_scope
 from superaide.policy.actions import decide
+from superaide.policy.api import effective
 from superaide.policy.killswitch import is_frozen
-from superaide.policy.profiles import effective
 
 log = logging.getLogger(__name__)
 START_CODE_RE = re.compile(r"^/start\s+([A-Za-z0-9_-]{8,64})\s*$")

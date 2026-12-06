@@ -150,7 +150,7 @@ def decide(
         audit(session, "policy", "approval_batch_refused", approval_ids=[str(i) for i in ids])
         session.commit()  # keep the audit line
         raise BatchError(409, "These requests changed since you looked. Nothing was decided; look again.")
-    from superaide.policy.profiles import effective
+    from superaide.policy.api import effective
 
     if approve and effective("rubber_stamp_brake_enabled", session) and brake_engaged(session):
         raise BatchError(422, "You have been approving fast. Open each card and give a reason, or say no to the batch.")

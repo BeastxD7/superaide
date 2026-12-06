@@ -44,7 +44,6 @@ FLAG_GATED = {
     ("GET", "/app/triage/promotion"),  # the Wilson-bound gate view (#117)
     ("GET", "/app/school"),  # SCHOOL_ENABLED (#57)
     ("GET", "/app/school/sharing"),  # SCHOOL_SHARING_ENABLED (#57)
-    ("GET", "/app/approvals/brake"),  # RUBBER_STAMP_BRAKE_ENABLED (#134)
     ("GET", "/app/question"),  # ONE_GOOD_QUESTION_ENABLED (#121)
     ("GET", "/app/why/{event_id}"),  # EXPERIMENT_WHY_REPLAY (#122)
     ("GET", "/app/twin"),  # EXPERIMENT_OWNER_TWIN (#119)

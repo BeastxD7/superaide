@@ -35,7 +35,7 @@ from superaide.memory.models import Context, Event
 from superaide.platform.audit import audit
 from superaide.platform.config import get_settings
 from superaide.policy import kinds
-from superaide.policy.profiles import effective
+from superaide.policy.api import effective
 
 log = logging.getLogger(__name__)
 

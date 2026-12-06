@@ -67,8 +67,8 @@ from superaide.platform.tenancy.context import use_instance
 from superaide.platform.tenancy.endpoints import slack_key
 from superaide.policy import brake, kinds
 from superaide.policy.actions import ApprovalError, resolve
+from superaide.policy.api import effective
 from superaide.policy.killswitch import instance_frozen, is_frozen, platform_frozen, set_frozen
-from superaide.policy.profiles import effective
 from superaide.reception.api import outage_status
 from superaide.skills import registry as skill_registry
 

@@ -115,15 +115,15 @@ export function ProfileCard({ name }: { name: string }) {
         <details className="rounded-xl border border-line bg-white" data-testid="profile-advanced">
           <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium text-ink">Advanced: every switch and who decides it</summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full min-w-[32rem] text-left text-sm">
+            <table className="w-full text-left text-xs sm:text-sm">
               <caption className="sr-only">What each profile sets and what is in force now</caption>
               <thead>
                 <tr className="text-muted">
-                  <th scope="col" className="py-2 pr-3 font-medium">Switch</th>
+                  <th scope="col" className="py-2 pr-2 font-medium">Switch</th>
                   {view.profiles.map((p) => (
-                    <th key={p.key} scope="col" className="px-2 py-2 font-medium">{p.label}</th>
+                    <th key={p.key} scope="col" className="px-1 py-2 sm:px-2 font-medium">{p.label}</th>
                   ))}
-                  <th scope="col" className="py-2 pl-3 font-medium">In force now</th>
+                  <th scope="col" className="py-2 pl-2 font-medium">In force now</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -131,11 +131,11 @@ export function ProfileCard({ name }: { name: string }) {
                   const eff = view.effective.find((e) => e.knob === r.knob)
                   return (
                     <tr key={r.knob}>
-                      <th scope="row" className="py-2 pr-3 font-normal text-ink">{r.label}</th>
-                      <td className="px-2 py-2">{show(r.strict)}</td>
-                      <td className="px-2 py-2">{show(r.standard)}</td>
-                      <td className="px-2 py-2">{show(r.relaxed)}</td>
-                      <td className="py-2 pl-3">
+                      <th scope="row" className="py-2 pr-2 font-normal text-ink">{r.label}</th>
+                      <td className="px-1 py-2 sm:px-2">{show(r.strict)}</td>
+                      <td className="px-1 py-2 sm:px-2">{show(r.standard)}</td>
+                      <td className="px-1 py-2 sm:px-2">{show(r.relaxed)}</td>
+                      <td className="py-2 pl-2">
                         {eff && (
                           <>
                             <span className="text-ink">{show(eff.value)}</span>{' '}

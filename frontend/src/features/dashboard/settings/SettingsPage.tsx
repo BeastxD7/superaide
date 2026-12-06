@@ -33,10 +33,6 @@ export function SettingsPage() {
     <PageContainer width="list">
         <PageHeader title="Settings" description={`Your account, and the rules ${name} works by.`} />
 
-        <div className="mt-4">
-          <ProfileCard name={name} />
-        </div>
-
         <div className="mt-4 grid items-start gap-4 @4xl/page:grid-cols-2">
         <div className="min-w-0 space-y-4">
         <Card data-tour="settings-account">
@@ -65,6 +61,7 @@ export function SettingsPage() {
 
         </div>
         <div className="min-w-0 space-y-4">
+        <ProfileCard name={name} />
         <ConnectorSettings path="retention" title="Reminders and approvals" anchor="retention" />
 
         <Card data-tour="settings-rules">

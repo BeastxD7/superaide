@@ -55,7 +55,7 @@ from superaide.platform.pagination import (
 from superaide.platform.tenancy.context import InstanceScope, default_scope, use_instance
 from superaide.platform.tenancy.models import AgentInstance, ChannelEndpoint, Tenant
 from superaide.platform.tenancy.service import active_scopes
-from superaide.policy import profiles
+from superaide.policy.api import profiles
 from superaide.policy.killswitch import instance_frozen, is_frozen, set_frozen, set_platform_frozen
 
 admin_bearer = HTTPBearer(scheme_name="Admin token", description="`ADMIN_TOKEN` from `.env`.", auto_error=False)
