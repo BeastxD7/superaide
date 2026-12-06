@@ -11,7 +11,7 @@ test('the settings profile selector fits 390px', async ({ page, owner }, info) =
   const group = page.getByRole('radiogroup', { name: 'Settings profile' })
   await group.scrollIntoViewIfNeeded()
   await expect(group.getByRole('radio')).toHaveCount(3)
-  await group.getByRole('radio', { name: /Relaxed/ }).check()
+  await group.getByRole('radio', { name: /Relaxed/ }).click()
   await expect(page.getByText('Saved: Relaxed.')).toBeVisible()
   await expectNoHorizontalScroll(page)
   const axe = await new AxeBuilder({ page }).include('#profile').analyze()

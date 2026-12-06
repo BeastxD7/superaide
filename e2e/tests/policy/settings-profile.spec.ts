@@ -11,7 +11,7 @@ test('Settings offers three profiles, starts on Standard, saves a change and sho
   await expect(group.getByRole('radio', { name: /Standard/ })).toBeChecked()
   await expect(group.getByText('For example:')).toHaveCount(3)
 
-  await group.getByRole('radio', { name: /Strict/ }).check()
+  await group.getByRole('radio', { name: /Strict/ }).click()
   await expect(page.getByText('Saved: Strict.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radiogroup', { name: 'Settings profile' }).getByRole('radio', { name: /Strict/ })).toBeChecked()
