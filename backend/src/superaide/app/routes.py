@@ -1858,7 +1858,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         ),
     )
     def invite_discord(person_id: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
-        from superaide.channels.discord import bot_id_of
+        from superaide.channels.discord.api import bot_id_of
 
         settings = get_agent().settings
         bot = bot_id_of(settings.discord_bot_token) if settings.discord_bot_token else ""

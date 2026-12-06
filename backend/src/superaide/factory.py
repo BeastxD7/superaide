@@ -23,7 +23,7 @@ def build_messengers(settings: Settings) -> dict[str, Messenger]:
 
         messengers["slack"] = SlackMessenger(settings.slack_bot_token)
     if settings.discord_bot_token:
-        from superaide.channels.discord import DiscordMessenger
+        from superaide.channels.discord.api import DiscordMessenger
 
         messengers["discord"] = DiscordMessenger(settings.discord_bot_token)
     if not messengers:

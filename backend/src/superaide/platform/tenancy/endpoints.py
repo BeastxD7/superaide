@@ -195,7 +195,7 @@ def sync_slack() -> dict[str, tuple[InstanceScope, str, str]]:
 def sync_discord() -> dict[str, InstanceScope]:
     """Every active instance's own Discord bot token -> its instance, registering endpoints as needed. A bot saved in
     two instances keeps the first; the other is logged and not started."""
-    from superaide.channels.discord import bot_id_of
+    from superaide.channels.discord.api import bot_id_of
     from superaide.identity.vault.store import runtime_settings
     from superaide.platform.db.session import session_scope
     from superaide.platform.tenancy.context import default_scope
