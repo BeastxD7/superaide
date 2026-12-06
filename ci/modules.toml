@@ -249,6 +249,8 @@ e2e = [
   "e2e/tests/integrations/notion-capability.mobile.spec.ts",
   "e2e/tests/integrations/drive-capability.spec.ts",
   "e2e/tests/integrations/drive-capability.mobile.spec.ts",
+  "e2e/tests/integrations/home-assistant-capability.spec.ts",
+  "e2e/tests/integrations/home-assistant-capability.mobile.spec.ts",
   "e2e/tests/integrations/channels-settings.spec.ts",
   "e2e/tests/integrations/channels-settings.mobile.spec.ts",
   "e2e/tests/integrations/retention-settings.spec.ts",

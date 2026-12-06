@@ -26,6 +26,8 @@ EFFECTS: dict[str, str] = {
     "notion_read": "read_private",
     "drive_search": "read_private",
     "drive_read": "read_private",
+    "ha_states": "read_private",
+    "ha_state": "read_private",
     "web_search": "read_public",
     "web_fetch": "read_public",
     "create_reminder": "write_own",
@@ -45,6 +47,7 @@ EFFECTS: dict[str, str] = {
     "notion_comment": "write_external",
     "drive_create_file": "write_external",
     "drive_append_doc": "write_external",
+    "ha_call_service": "write_external",
     "gmail_send": "send",
     "gmail_compose": "send",
     "visitor_booking": "write_external",  # opens an approval card; the event is created only after the owner approves

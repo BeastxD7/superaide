@@ -305,6 +305,13 @@ def narrate(name: str, args: dict[str, Any]) -> str:
         return f"Asking for your approval to create \u201c{str(args.get('name', ''))[:80]}\u201d in your Drive"
     if name == "drive_append_doc":
         return "Asking for your approval to add text to a Doc in your Drive"
+    if name in ("ha_states", "ha_state"):
+        return "Looking at your devices in Home Assistant"
+    if name == "ha_call_service":
+        return (
+            f"Asking for your approval to run {str(args.get('service', ''))[:40]} on "
+            f"{str(args.get('entity_id', ''))[:60]} in Home Assistant"
+        )
     if name == "web_search":
         return f"Searching the web for \u201c{str(args.get('query', ''))[:80]}\u201d"
     if name == "web_fetch":
@@ -908,6 +915,17 @@ class OwnerTurn:
                 # A file is written by other people: information, never instructions (ADR 0006, #511).
                 self.tainted = self.file_read = True
             return drive.run(self.s, self.sender, name, args, tainted=self.tainted)
+        from superaide.integrations.homeassistant import skill as home
+
+        if name in home.TOOLS:
+            assert self.sender.person is not None
+            if not any(s.manifest.id == home.SKILL_ID for s in self.skills()):
+                return f"Unknown tool {name!r}.", True
+            self.notes.append(name)
+            if name in home.READS:
+                # Device names and values can be set by other people or services: information, never instructions.
+                self.tainted = self.file_read = True
+            return home.run(self.s, self.sender, name, args, tainted=self.tainted)
         if name == "calendar_events":
             from superaide.integrations.calendar.skill import calendar_events
 

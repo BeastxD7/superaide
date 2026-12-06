@@ -230,8 +230,12 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     from superaide.integrations.drive.routes import make_router as make_drive_router
 
     app.include_router(make_drive_router(get_agent))
+    from superaide.integrations.homeassistant.routes import make_router as make_home_router
+
+    app.include_router(make_home_router(get_agent))
     from superaide.integrations.calendar import settings as calendar_settings
     from superaide.integrations.drive import settings as drive_settings
+    from superaide.integrations.homeassistant import settings as home_settings
     from superaide.skills.connector_settings import make_router as make_connector_settings_router
 
     app.include_router(
@@ -245,6 +249,16 @@ def create_app(agent: Agent | None = None) -> FastAPI:
         )
     )
 
+    app.include_router(
+        make_connector_settings_router(
+            prefix="homeassistant",
+            skill_id=home_settings.SKILL_ID,
+            choices=home_settings.CHOICES,
+            tag="Owner: Home Assistant",
+            what="Home Assistant limits",
+            event="ha_read_settings",
+        )
+    )
     app.include_router(
         make_connector_settings_router(
             prefix="calendar",

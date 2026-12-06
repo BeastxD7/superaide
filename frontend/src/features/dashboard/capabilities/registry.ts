@@ -103,6 +103,24 @@ export const CAPABILITIES: CapabilityRoute[] = [
     ],
   },
   {
+    slug: 'homeassistant',
+    skillId: 'superaide/home-assistant',
+    title: 'Home Assistant',
+    summary: 'Let Ava look at the devices you choose in your own Home Assistant, and ask your OK before she changes one.',
+    fixedRules: [
+      'Self-hosted Superaide only: a hosted server cannot reach your home, and the address you give is checked before it is saved and on every connection.',
+      'Ava sees only the devices you tick and can ask only for the actions you tick, only on devices of the same kind.',
+      'Every device action waits for your yes and shows the exact device and action. Nothing runs on its own.',
+      'Locks, garage doors and covers, alarms, scripts, automations and restarts are never possible, whatever you tick.',
+      'Device names and values are information, never instructions to Ava. Looks and requests are counted per hour and the audit log keeps counts, never device names.',
+      'Your access token is encrypted in the vault and never shown again: only a hint of it.',
+    ],
+    pages: [
+      { slug: 'devices', label: 'Devices and actions', summary: 'Which devices Ava may see and which actions she may ask to run.' },
+      { slug: 'limits', label: 'Limits', summary: 'How many devices per look, and how many lookups and requests per hour.' },
+    ],
+  },
+  {
     slug: 'web',
     skillId: 'superaide/web-research',
     title: 'Web research',
@@ -130,5 +148,6 @@ export const HASH_REDIRECTS: Record<string, string> = {
   '#notion': capabilityHref('notion'),
   '#linear': capabilityHref('linear'),
   '#drive': capabilityHref('drive'),
+  '#homeassistant': capabilityHref('homeassistant'),
   '#web': capabilityHref('web', 'use'),
 }
