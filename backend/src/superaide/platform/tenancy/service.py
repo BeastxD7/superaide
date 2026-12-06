@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from superaide.identity.auth.models import UserAccount
 from superaide.identity.models import Person
 from superaide.platform.config import DEFAULT_AGENT_ID, DEFAULT_TENANT_ID, get_settings
+from superaide.platform.db.models import AgentState
 from superaide.platform.tenancy.context import InstanceScope, default_scope, scope_or_default
 from superaide.platform.tenancy.models import AgentInstance, InstanceMember, Tenant
 
@@ -98,6 +99,17 @@ def _create(session: Session, user: UserAccount, agent_slug: str, scope: Instanc
             timezone=user.timezone or "UTC",
         )
         .on_conflict_do_nothing(index_elements=[AgentInstance.id])
+    )
+    # A new owner starts on the standard settings profile (#406); owners from before keep the server defaults.
+    session.execute(
+        pg_insert(AgentState)
+        .values(
+            tenant_id=scope.tenant_id,
+            agent_id=scope.agent_id,
+            key="settings:profile",
+            value={"profile": "standard"},
+        )
+        .on_conflict_do_nothing(index_elements=[AgentState.tenant_id, AgentState.agent_id, AgentState.key])
     )
     instance = session.get(AgentInstance, scope.agent_id, populate_existing=True)
     assert instance is not None

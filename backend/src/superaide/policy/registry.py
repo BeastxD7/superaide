@@ -57,6 +57,9 @@ TOOL_RULES: dict[str, Rule] = {
     # (no mandate, no batching): the payload is the exact text.
     "drive_create_file": Rule(int(Trust.LINKED), manager_only=True, needs_approval=True),
     "drive_append_doc": Rule(int(Trust.LINKED), manager_only=True, needs_approval=True),
+    # #670: one allow-listed Home Assistant service on one allow-listed device. Always the owner's yes (no
+    # mandate, no batching, no "low-risk" exemption): the payload is exactly what will be run.
+    "ha_call_service": Rule(int(Trust.LINKED), manager_only=True, needs_approval=True),
     # #478: a message the owner asked Ava to send to someone who wrote to her (reception/relay.py).
     "relay_message": Rule(int(Trust.LINKED), manager_only=True, needs_approval=True),
     # #666: a call to a tool of one of the owner's MCP servers (integrations/mcp/tools.py).

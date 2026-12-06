@@ -19,6 +19,8 @@ import { ConnectorSettings } from '@/features/dashboard/connections/ConnectorSet
 import { GmailDrafts } from '@/features/dashboard/connections/GmailDrafts'
 import { DriveDrafts } from '@/features/dashboard/connections/DriveDrafts'
 import { DrivePanel } from '@/features/dashboard/connections/DrivePanel'
+import { HomeDevices } from '@/features/dashboard/connections/HomeDevices'
+import { HomePanel } from '@/features/dashboard/connections/HomePanel'
 import { GmailReadSettings } from '@/features/dashboard/connections/GmailReadSettings'
 import { SettingRow } from '@/features/dashboard/settings/SettingRow'
 import { SettingsSection } from '@/features/dashboard/settings/SettingsSection'
@@ -58,6 +60,7 @@ export function CapabilityPage({ slug, page }: { slug: string; page?: string }) 
           {slug === 'notion' && <NotionPanel name={name} />}
           {slug === 'linear' && <LinearPanel name={name} />}
           {slug === 'drive' && <DrivePanel name={name} />}
+          {slug === 'homeassistant' && <HomePanel name={name} />}
           {slug === 'calendar' && card?.google_connected === false && (
             <Notice tone="warn">
               Google isn&apos;t connected, so Ava can&apos;t see your calendar yet.{' '}
@@ -95,6 +98,10 @@ export function CapabilityPage({ slug, page }: { slug: string; page?: string }) 
         <ConnectorSettings path="web" title={`How ${name} uses the web`} anchor="web" />
       ) : page === 'limits' && slug === 'drive' ? (
         <ConnectorSettings path="drive" title={`How ${name} uses your Drive`} anchor="drive" />
+      ) : page === 'limits' && slug === 'homeassistant' ? (
+        <ConnectorSettings path="homeassistant" title={`How ${name} uses your Home Assistant`} anchor="homeassistant" />
+      ) : page === 'devices' && slug === 'homeassistant' ? (
+        <HomeDevices name={name} />
       ) : page === 'drafts' && slug === 'drive' ? (
         <DriveDrafts name={name} />
       ) : page === 'reading' && slug === 'calendar' ? (

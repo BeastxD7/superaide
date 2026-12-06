@@ -39,7 +39,7 @@ from superaide.identity.resolver import Sender
 from superaide.memory.models import Context, Event
 from superaide.platform.audit import audit
 from superaide.presence import api as presence
-from superaide.reception import ask, card, signals
+from superaide.reception import ask, card, quality, signals
 from superaide.reception import turn as rturn
 from superaide.reception.models import ReceptionMessage, ReceptionSettings
 
@@ -193,6 +193,17 @@ def _model_turns(session: Session, sender: Sender, now: datetime) -> int:
             )
         )
         or 0
+    )
+
+
+def _recent_out(session: Session, ctx: Context) -> list[Event]:
+    return list(
+        session.scalars(
+            select(Event)
+            .where(Event.context_id == ctx.id, Event.direction == "out")
+            .order_by(Event.created_at.desc())
+            .limit(4)
+        )
     )
 
 
@@ -358,6 +369,7 @@ def handle_stranger(
         return "" if _said_recently(session, ctx, STORAGE_FULL, now) else STORAGE_FULL
 
     resumed = _resumed(session, ctx)
+    prior_taken = session.scalar(select(ReceptionMessage.id).where(ReceptionMessage.context_id == ctx.id).limit(1))
     if _model_turns(session, sender, now) >= MODEL_TURNS_PER_DAY:  # this sender's share of the model is spent
         reply, from_model, mode, asked, sched = MODEL_LIMIT_REPLY, None, "code", None, None
         sig = sig.with_(signals.FLOOD)
@@ -373,6 +385,9 @@ def handle_stranger(
     )
     if row is None:  # never "I've passed it on" for something that was not stored
         reply = SAVE_FAILED
+    elif mode == "model" and prior_taken is not None and quality.is_closing(msg.text) and not first:
+        # #482: a "thanks" after a message was taken ends the conversation; a new message reopens it
+        reply = quality.goodbye(earlier=[e.content for e in _recent_out(session, ctx)], message_taken=True)
     elif asked is not None and asked.question.strip():  # #494: what she says follows what code did, not the model
         opened = _ask(session, owner, sender, ctx, msg, asked.question)
         reply = ask.HOLD.format(who=ask.owner_ref(session, owner)) if opened else ask.REFUSED
@@ -399,7 +414,7 @@ def handle_stranger(
             reply = f"{reply}\n\n{state.visitor_line}"
     if resumed:
         reply = f"{RESUMED} {reply}"
-    if claimed:
+    if claimed and not _said_recently(session, ctx, CLAIM_NOTE, now):  # once per conversation, not at every turn
         reply = f"{reply}\n\n{CLAIM_NOTE}"
     taken_ok = row is not None
     audit(session, "reception", "turn", identity_id=sender.identity.id, mode=mode, took_message=taken_ok)
@@ -494,7 +509,8 @@ def _talk(
     from superaide.reception import resilience
 
     system = rturn.system_prompt(session, owner, rs, agent.name)
-    messages = build_messages(recent_events(session, ctx, limit=rturn.HISTORY), msg.text)
+    history = recent_events(session, ctx, limit=rturn.HISTORY)
+    messages = build_messages(history, msg.text)
     try:
         out, _cost = rturn.run(agent.llm, model=with_credits(agent.settings).model_triage, system=system,
                                messages=messages)  # fmt: skip
@@ -512,7 +528,11 @@ def _talk(
         resilience.record_model(session, resilience.ERROR, "unreadable")
         return FALLBACK, None, "code", None, None
     resilience.record_model(session, resilience.OK)
-    return out.reply.strip()[:1500], out.take_message, "model", out.ask_owner, out.schedule
+    sent = [e.content for e in reversed(history) if e.direction == "out" and e.content]
+    reply, why = quality.guard(out.reply.strip()[:1500], said=msg.text, earlier=sent, has_history=bool(history))
+    if why:  # #482: a denial of memory or a repeated refusal is swapped for a fixed, public-safe sentence
+        audit(session, "reception", "reply_repaired", reason=why)
+    return reply, out.take_message, "model", out.ask_owner, out.schedule
 
 
 # --- the hand-off ----------------------------------------------------------------------------------

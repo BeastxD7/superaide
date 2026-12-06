@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import superaide.approvals.buttons  # noqa: F401  (PRESS_HANDLERS["slack"]: approval card buttons)
 import superaide.asklink.service  # noqa: F401  (EXECUTORS["ask_reply"])
+import superaide.brain.taskflow  # noqa: F401  (subscribes to ApprovalDecided: verify and follow up, #330)
 import superaide.channels.discord  # noqa: F401  (MESSENGER_FACTORIES["discord"])
 import superaide.channels.slack  # noqa: F401  (MESSENGER_FACTORIES["slack"])
 import superaide.channels.telegram  # noqa: F401  (MESSENGER_FACTORIES["telegram"])
@@ -20,6 +21,7 @@ import superaide.integrations.calendar.skill  # noqa: F401  (the calendar execut
 import superaide.integrations.drive.skill  # noqa: F401  (the Drive executors)
 import superaide.integrations.github.skill  # noqa: F401  (the GitHub executors)
 import superaide.integrations.gmail.skill  # noqa: F401  (EXECUTORS["gmail_send"], DISCARDERS["gmail_send"])
+import superaide.integrations.homeassistant.skill  # noqa: F401  (the Home Assistant executor)
 import superaide.integrations.linear.skill  # noqa: F401  (the Linear executors)
 import superaide.integrations.mcp.tools  # noqa: F401  (EXECUTORS["mcp_tool_call"])
 import superaide.integrations.notion.skill  # noqa: F401  (the Notion executors)

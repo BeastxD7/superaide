@@ -76,6 +76,7 @@ def test_metadata_needs_no_reason_and_shows_no_owner(browser, owners):
         assert c.get(path, headers=ADMIN).status_code == 200, path
     listed = c.get("/api/instances", headers=ADMIN).json()
     assert len(listed) == 2 and all(i["counts"]["memories"] >= 1 for i in listed)
+    assert [i["profile"] for i in listed] == ["standard", "standard"]  # each owner's settings profile (#406)
     text = json.dumps(listed)
     for private in (OWNER["name"], OWNER["email"], OTHER["name"], OTHER["email"], "zq4417", "zq9032"):
         assert private not in text

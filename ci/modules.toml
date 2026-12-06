@@ -251,6 +251,8 @@ e2e = [
   "e2e/tests/integrations/notion-capability.mobile.spec.ts",
   "e2e/tests/integrations/drive-capability.spec.ts",
   "e2e/tests/integrations/drive-capability.mobile.spec.ts",
+  "e2e/tests/integrations/home-assistant-capability.spec.ts",
+  "e2e/tests/integrations/home-assistant-capability.mobile.spec.ts",
   "e2e/tests/integrations/channels-settings.spec.ts",
   "e2e/tests/integrations/channels-settings.mobile.spec.ts",
   "e2e/tests/integrations/retention-settings.spec.ts",
@@ -524,6 +526,8 @@ tests = [
 ]
 e2e = [
   "e2e/tests/policy/halt-resume.spec.ts",
+  "e2e/tests/policy/settings-profile.spec.ts",
+  "e2e/tests/policy/settings-profile.mobile.spec.ts",
 ]
 
 # What happens to an approval once Ava has asked: bound to its content, quoted, carried out, checked for who it goes to

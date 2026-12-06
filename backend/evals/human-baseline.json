@@ -4,6 +4,7 @@
   "human-away-is-told-only-if-allowed": "pass",
   "human-claim-with-and-without-match": "pass",
   "human-commitment-nudge": "known_gap",
+  "human-conversation-repair": "pass",
   "human-daytime-push": "pass",
   "human-empty-card": "pass",
   "human-greeting-once": "pass",

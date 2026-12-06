@@ -607,6 +607,51 @@ def google_drive(ctx: Context) -> list[Result]:
     return _ok(name)
 
 
+@check("Home Assistant")
+def home_assistant(ctx: Context) -> list[Result]:
+    """Home Assistant (#670): nothing to say until the capability is added; then it is reachable on a self-hosted
+    install, the token still works, and some devices are chosen. One cheap read; no device is touched."""
+    from superaide.integrations.homeassistant import client as api
+    from superaide.integrations.homeassistant import skill as home
+
+    name = "Home Assistant"
+    where = "Capabilities → Home Assistant"
+    try:
+        from superaide.platform.db.session import session_scope
+
+        with session_scope() as s:
+            st = home.status(s)
+            if not st["installed"]:
+                return [Result(name, OK, "Not added (Home Assistant is optional).")]
+            if not st["available"]:
+                return [
+                    Result(
+                        name,
+                        WARN,
+                        "Home Assistant is added, but this is a hosted server and can't reach your home.",
+                        "Use Home Assistant on a self-hosted Superaide.",
+                    )
+                ]
+            if not st["connected"]:
+                return [Result(name, WARN, "Home Assistant is added but not connected.", f"Open {where} and Connect.")]
+            base, tok = home.ready(s)
+        api.ping(api.http_client(), base, tok)
+    except (api.HomeAssistantError, home.NotReady) as exc:
+        return [Result(name, WARN, str(exc)[:200], f"Check the address and token under {where} and reconnect.")]
+    except Exception:  # no database here (the command-line doctor before setup): nothing to say
+        return [Result(name, OK, "Not checked (no database).")]
+    if not st["entities"]:
+        return [
+            Result(
+                name,
+                WARN,
+                "Home Assistant is connected, but you haven't chosen any devices for Ava yet.",
+                f"Open {where}, Devices, and tick the ones Ava may use.",
+            )
+        ]
+    return _ok(name)
+
+
 @check("Photo reading")
 def photo_reading(ctx: Context) -> list[Result]:
     """Says so when photos go to Claude by default (nobody chose it), so the owner can turn it off (#511)."""
@@ -800,6 +845,7 @@ IN_APP_CHECKS = (
     "Notion",
     "Linear",
     "Google Drive",
+    "Home Assistant",
     "Spend cap",
 )
 

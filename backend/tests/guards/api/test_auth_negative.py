@@ -558,6 +558,25 @@ def test_the_drive_routes_need_the_csrf_header_and_refuse_bad_input(browser, own
     assert owner.put("/app/drive/read-settings", json={"nope": 1}).status_code == 422
 
 
+def test_the_home_assistant_routes_need_the_csrf_header_and_refuse_bad_input(browser, owner):
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    body = {"url": "http://127.0.0.1:8123", "token": "t" * 30}
+    assert plain.post("/app/homeassistant/connect", json=body).status_code == 403
+    assert plain.post("/app/homeassistant/disconnect", json={}).status_code == 403
+    assert plain.put("/app/homeassistant/allowlist", json={"entities": []}).status_code == 403
+    assert plain.put("/app/homeassistant/read-settings", json={"reads_per_hour": 10}).status_code == 403
+    assert owner.post("/app/homeassistant/connect", json={"url": "x"}).status_code == 422
+    assert owner.post("/app/homeassistant/connect", json={**body, "extra": 1}).status_code == 422
+    assert owner.post("/app/homeassistant/connect", json={**body, "token": "a\u0000" + "t" * 30}).status_code in (
+        400,
+        422,
+    )
+    assert owner.put("/app/homeassistant/allowlist", json={"entities": "light.a"}).status_code == 422
+    assert owner.put("/app/homeassistant/allowlist", json={"services": ["lock.unlock"]}).status_code in (409, 422)
+    assert owner.put("/app/homeassistant/read-settings", json={"nope": 1}).status_code == 422
+
+
 ALLOWED = "http://localhost:3000"
 
 
@@ -689,3 +708,13 @@ def test_switching_calendar_actions_needs_the_csrf_header(browser, owner):
     body = {"setting": "actions", "on": True, "accepted": ["write_external", "send"]}
     r = plain.post("/app/skills/superaide/google-calendar/options", json=body)
     assert r.status_code == 403 and r.json()["detail"] == "Missing X-Requested-With header"
+
+
+def test_the_settings_profile_route_needs_the_csrf_header_and_refuses_bad_input(browser, owner):
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    assert plain.put("/app/profile", json={"profile": "relaxed"}).status_code == 403
+    assert browser().get("/app/profile").status_code == 401
+    assert owner.put("/app/profile", json={"profile": "paranoid"}).status_code == 422
+    assert owner.put("/app/profile", json={"profile": "strict", "approval_binding": "off"}).status_code == 422
+    assert owner.put("/app/profile", json={}).status_code == 422

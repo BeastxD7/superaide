@@ -59,3 +59,11 @@ live runs (`make eval-ltm-live` style, with a cap).
 
 Add it to `human_likeness.yaml`, run `make eval-human`, and record the new id with `--update` only when you have
 checked it passes (or is a documented gap with an issue). Every failure found by this suite gets its own issue.
+
+## Conversation repair for people Ava does not know (#482)
+
+`reception/quality.py` checks the model's reply before it is sent and swaps it, in code, for a fixed sentence that
+claims nothing about the owner when it (a) denies memory in a chat that has history, or (b) repeats an earlier
+reply or the same refusal in other words. A "thanks" or "that's all" after a message was taken gets a short true
+goodbye; any new message reopens the chat. The linking note is shown once per conversation. The guard never sees
+identity, trust or the owner, so nobody is trusted more for saying who they are. Scenario: `human-conversation-repair`.

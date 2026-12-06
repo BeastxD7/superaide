@@ -55,6 +55,9 @@ __all__ = [
 def action_kinds() -> list[str]:
     """The kinds the model may propose through propose_action."""
     offered = set(RULES)
+    # Which kinds the model is OFFERED is the operator's choice (the tool list is built once at import, for every
+    # owner), and so is whether the creation kinds are accepted in `decide`. The owner's profile only adds the
+    # outside-names flag on cards (footprint.assess); it never opens a kind.
     if get_settings().footprint_guard_enabled:
         offered |= set(CREATION_RULES)
     return sorted(offered)
@@ -90,7 +93,7 @@ def decide(
     `tainted`: untrusted content entered the turn; it only feeds the mandate shadow check (#112)."""
     if kind == "none":
         return Decision("none", "no action requested")
-    if rules is RULES and footprint.enabled():
+    if rules is RULES and get_settings().footprint_guard_enabled:
         rules = {**RULES, **CREATION_RULES}
     if kind in NEVER_VIA_CHAT or kind not in rules:
         audit(session, "policy", "action_refused", kind=kind, reason="not allowed via chat", requester=requester.name)

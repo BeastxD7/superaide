@@ -55,6 +55,7 @@ from superaide.platform.pagination import (
 from superaide.platform.tenancy.context import InstanceScope, default_scope, use_instance
 from superaide.platform.tenancy.models import AgentInstance, ChannelEndpoint, Tenant
 from superaide.platform.tenancy.service import active_scopes
+from superaide.policy.api import profiles
 from superaide.policy.killswitch import instance_frozen, is_frozen, set_frozen, set_platform_frozen
 
 admin_bearer = HTTPBearer(scheme_name="Admin token", description="`ADMIN_TOKEN` from `.env`.", auto_error=False)
@@ -227,6 +228,7 @@ def instances() -> list[dict[str, Any]]:
                     "region": region or "",
                     "key_source": instance.key_source,
                     "frozen": instance_frozen(s, scope),
+                    "profile": profiles.stored(s),  # strict | standard | relaxed, None = never chosen (#406)
                     "channels": sorted(
                         {
                             e.provider

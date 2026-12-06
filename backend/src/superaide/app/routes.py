@@ -67,6 +67,7 @@ from superaide.platform.tenancy.context import use_instance
 from superaide.platform.tenancy.endpoints import slack_key
 from superaide.policy import brake, kinds
 from superaide.policy.actions import ApprovalError, resolve
+from superaide.policy.api import effective
 from superaide.policy.killswitch import instance_frozen, is_frozen, platform_frozen, set_frozen
 from superaide.reception.api import outage_status
 from superaide.skills import registry as skill_registry
@@ -1570,7 +1571,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         description="Actions Ava was asked to take that need your yes first, newest first, plus recent decisions.",
     )
     def approvals(person_id: uuid.UUID = Depends(owner_person_id)) -> list[dict[str, Any]]:
-        braked = get_settings().rubber_stamp_brake_enabled
+        braked = effective("rubber_stamp_brake_enabled")
         with session_scope() as s:
             rows = list(s.scalars(select(Approval).order_by(Approval.created_at.desc()).limit(50)).all())
             names = {p.id: p.display_name for p in s.scalars(select(Person)).all()}
@@ -1614,7 +1615,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         ),
     )
     def approval_brake(person_id: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
-        if not get_settings().rubber_stamp_brake_enabled:
+        if not effective("rubber_stamp_brake_enabled"):
             raise HTTPException(404, "Not found")
         with session_scope() as s:
             st = brake.state(s)
@@ -1665,7 +1666,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         if not get_settings().approval_metrics_enabled:
             raise HTTPException(404, "Not found")
         with session_scope() as s:
-            return {**burden.summary(s, weeks=weeks), "brake_enabled": get_settings().rubber_stamp_brake_enabled}
+            return {**burden.summary(s, weeks=weeks), "brake_enabled": effective("rubber_stamp_brake_enabled", s)}
 
     @router.post(
         "/approvals/{approval_id}/opened",
@@ -1795,7 +1796,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
             if approval is None:
                 raise HTTPException(404, "No such approval")
             owner = require(s, Person, person_id)
-            if get_settings().rubber_stamp_brake_enabled and approval.status == "pending":
+            if effective("rubber_stamp_brake_enabled", s) and approval.status == "pending":
                 held = brake.check(s, approval, approve=verdict == "approve", reason=body.reason if body else None)
                 if held:
                     s.commit()  # keep the audit line that says why it was held

@@ -157,6 +157,7 @@ export type InstanceRow = {
   region: string
   key_source: string
   frozen: boolean
+  profile: 'strict' | 'standard' | 'relaxed' | null
   channels: string[]
   counts: { people: number; conversations: number; messages_24h: number; memories: number }
   spend_usd: number
