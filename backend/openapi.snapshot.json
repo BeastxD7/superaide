@@ -3893,21 +3893,6 @@
         "title": "TourStatus",
         "type": "object"
       },
-      "TurnBody": {
-        "properties": {
-          "text": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "title": "TurnBody",
-        "type": "object"
-      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -4248,6 +4233,21 @@
           "role"
         ],
         "title": "StartBody",
+        "type": "object"
+      },
+      "superaide__features__rehearsal__routes__TurnBody": {
+        "properties": {
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TurnBody",
         "type": "object"
       },
       "superaide__features__voice__routes__StartBody": {
@@ -4931,6 +4931,38 @@
           "text"
         ],
         "title": "CreateBody",
+        "type": "object"
+      },
+      "superaide__software_factory__intake__routes__StartBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "StartBody",
+        "type": "object"
+      },
+      "superaide__software_factory__intake__routes__TurnBody": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TurnBody",
         "type": "object"
       },
       "superaide__tooltrace__preview_routes__PreviewBody": {
@@ -9663,6 +9695,55 @@
         ]
       }
     },
+    "/app/factory/projects": {
+      "post": {
+        "description": "Opens the conversation.",
+        "operationId": "start_app_factory_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/superaide__software_factory__intake__routes__StartBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start App Factory Projects Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Start a project and its intake chat",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
     "/app/factory/projects/{project_id}/approvals": {
       "get": {
         "operationId": "list_approvals_app_factory_projects__project_id__approvals_get",
@@ -9849,6 +9930,167 @@
         "summary": "Where the PRD baseline sign-off stands",
         "tags": [
           "Owner: Software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/intake": {
+      "get": {
+        "operationId": "get_intake_app_factory_projects__project_id__intake_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Intake App Factory Projects  Project Id  Intake Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "The intake conversation and checklist",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/intake/confirm": {
+      "post": {
+        "description": "Only when every topic is covered.",
+        "operationId": "confirm_app_factory_projects__project_id__intake_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Confirm App Factory Projects  Project Id  Intake Confirm Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "That's all: end the intake",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/intake/turn": {
+      "post": {
+        "operationId": "turn_app_factory_projects__project_id__intake_turn_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/superaide__software_factory__intake__routes__TurnBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Turn App Factory Projects  Project Id  Intake Turn Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Say something to the analyst",
+        "tags": [
+          "Owner: software factory"
         ]
       }
     },
@@ -18178,7 +18420,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TurnBody"
+                "$ref": "#/components/schemas/superaide__features__rehearsal__routes__TurnBody"
               }
             }
           },
