@@ -134,7 +134,7 @@ def test_the_list_is_the_owners_newest_first_with_a_stage_and_pages(owner, scrip
 
 
 def test_the_list_page_seeks_the_agent_index_on_skewed_data(owner):
-    """30 of this owner's projects among 6000 of other instances: the page is an index scan, never a seq scan."""
+    """30 of this owner's projects among 6000 of other instances: the page seeks by instance through an index, never a seq scan."""
     from datetime import UTC, datetime, timedelta
 
     from superaide.app.accounts import owner as hired_owner
@@ -174,7 +174,8 @@ def test_the_list_page_seeks_the_agent_index_on_skewed_data(owner):
                 (mine.agent_id, me),
             )
         )
-    assert "ix_factory_project_agent_created" in plan and "Seq Scan" not in plan, plan
+    # the planner may seek by instance alone (30 rows to sort) or walk the sorted index; never a scan of every row
+    assert "Index Scan using ix_factory_project_agent" in plan and "Seq Scan" not in plan, plan
     assert len(owner.get(BASE, params={"limit": 25}).json()["items"]) == 25
 
 
