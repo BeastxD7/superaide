@@ -27,6 +27,7 @@ ACCOUNT_ONLY = {("POST", "/app/hire")}  # any signed-in account (tested in test_
 ID_ROUTES = {
     ("GET", "/app/passages/{chunk_id}"),  # a cited passage of a shared file (#47)
     ("GET", "/app/people/{contact_id}"),  # one person's record (#500)
+    ("GET", "/app/factory/projects/{project_id}/intake"),  # a factory project's intake chat (#729)
 }
 # Owner routes behind a setting that's off by default: the owner gets 404 until it's on (ADR 0010
 # triage, TRIAGE_ENABLED). Everyone else is refused exactly as on any owner route.
@@ -711,3 +712,22 @@ def test_the_skill_payout_routes_are_owner_routes_behind_a_flag(app, browser, ow
         r = stranger.request(method, fill_path(path), json={} if method == "POST" else None)
         assert r.status_code == 403
         _assert_no_owner_data(r, owner_data)
+
+
+# --- the software factory's intake chat (/app/factory, #729) --------------------------------------------
+
+FACTORY_INTAKE_ROUTES = {
+    ("POST", "/app/factory/projects"),
+    ("GET", "/app/factory/projects/{project_id}/intake"),
+    ("POST", "/app/factory/projects/{project_id}/intake/turn"),
+    ("POST", "/app/factory/projects/{project_id}/intake/confirm"),
+}
+
+
+def test_the_factory_intake_routes_are_owner_routes(app, browser, owner):
+    assert FACTORY_INTAKE_ROUTES <= set(owner_routes(app))  # so every check above covers them too
+    stranger = browser()
+    signup(stranger, name="Mallory Tan", email="mallory@example.com")
+    for method, path in FACTORY_INTAKE_ROUTES:
+        assert browser().request(method, fill_path(path), json={}).status_code == 401
+        assert stranger.request(method, fill_path(path), json={}).status_code == 403
