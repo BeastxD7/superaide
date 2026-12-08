@@ -74,10 +74,20 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--out", help="where to write the JSON report (default backend/evals/results)")
     g = sub.add_parser("gate", help="regression gate (ltm or human): offline, fails if a scenario regresses")
     g.add_argument(
-        "--suite", choices=("ltm", "human", "continuity", "retrieval"), default="ltm", help="which suite to gate"
+        "--suite",
+        choices=("ltm", "human", "continuity", "retrieval", "factory"),
+        default="ltm",
+        help="which suite to gate",
     )
     g.add_argument("--update", action="store_true", help="record today's results as the baseline")
     sub.add_parser("retrieval", help="retrieval golden set: recall@k, MRR and nDCG per category, offline (#648)")
+    f = sub.add_parser(
+        "factory", help="software factory regression tasks: pass rate, requirements covered, cost (#734)"
+    )
+    f.add_argument("--live", action="store_true", help="replay the client messages on the real model (costs money)")
+    f.add_argument("--cap", type=float, default=0.25, help="hard spend cap in US$ over the evals ledger")
+    f.add_argument("--env-file", help="where the API key is (default backend/.env)")
+    f.add_argument("--id", action="append", help="only this task id (repeatable)")
     t = sub.add_parser("triage", help="triage precision and recall on the labelled set (ADR 0010)")
     t.add_argument("--live", action="store_true", help="use the triage model (costs money)")
     t.add_argument("--cap", type=float, default=0.25, help="hard spend cap in US$ over the evals ledger")
@@ -108,6 +118,17 @@ def main(argv: list[str] | None = None) -> int:
 
         _env(args_for_offline())
         return voice_vs_text.main(args.out)
+
+    if args.cmd == "factory":
+        from superaide.evals import factory_suite
+
+        key = _env(args)
+        if not args.live:
+            return factory_suite.run_report(only=args.id)
+        from superaide.brain.llm import ClaudeLLM
+        from superaide.brain.spend.budget import BudgetGuard
+
+        return factory_suite.run_report(ClaudeLLM(BudgetGuard(args.cap), api_key=key), args.id)
 
     if args.cmd == "retrieval":
         from superaide.evals import retrieval

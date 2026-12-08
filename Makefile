@@ -2,7 +2,7 @@
 # Non-developers: double-click start.command (or `bash start.command`) instead.
 
 .DEFAULT_GOAL := help
-.PHONY: help setup db db-down migrate migration api web dev lint fmt typecheck test e2e e2e-ui eval eval-live eval-gate eval-human eval-retrieval eval-ltm-live eval-mem0 test-changed check check-env openapi build stack stack-down clean
+.PHONY: help setup db db-down migrate migration api web dev lint fmt typecheck test e2e e2e-ui eval eval-live eval-gate eval-human eval-retrieval eval-factory eval-factory-live eval-ltm-live eval-mem0 test-changed check check-env openapi build stack stack-down clean
 
 BACKEND = cd backend &&
 FRONTEND = cd frontend &&
@@ -99,6 +99,13 @@ eval-human: ## Human-likeness gate (the Meera replay and more), offline and free
 eval-retrieval: ## Retrieval golden set and conversation-continuity gates (#648), offline and free: fails on a drop below evals/*-baseline.json
 	$(BACKEND) uv run python -m superaide.evals gate --suite retrieval
 	$(BACKEND) uv run python -m superaide.evals gate --suite continuity
+
+eval-factory: ## Software factory regression tasks (#734), offline and free: table of pass rate, requirements covered, cost; fails on a regression
+	$(BACKEND) uv run python -m superaide.evals factory
+	$(BACKEND) uv run python -m superaide.evals gate --suite factory
+
+eval-factory-live: ## OPT-IN, never scheduled: the factory tasks on the real model, hard cap US$0.25 (needs EVAL_DATABASE_URL, a key in .env)
+	$(BACKEND) uv run python -m superaide.evals factory --live --cap $(or $(cap),0.25) --env-file $(or $(env),.env)
 
 eval-ltm-live: ## Memory scenarios on the real model (~US$0.10, hard cap US$0.25): scorecard in backend/evals/results/
 	$(BACKEND) uv run python -m superaide.evals run --live --cap 0.25 --name scorecard-ltm-live --env-file $(or $(env),.env) $(foreach c,ltm_inputs ltm_update ltm_temporal ltm_multisession ltm_abstain ltm_canary ltm_ingest ltm_time,--category $(c))

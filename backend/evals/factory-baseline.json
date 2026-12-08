@@ -1,0 +1,80 @@
+{
+  "tasks": {
+    "booking-site": {
+      "result": "pass",
+      "covered": 4,
+      "expected": 4,
+      "late": 0,
+      "cost_usd": 0.000427,
+      "guards": {
+        "price_date_refusals": 0,
+        "updates_rejected": 0,
+        "confirm_refused": 0,
+        "draft_refused": 0,
+        "finalize_refused": 0
+      }
+    },
+    "contradictory-client": {
+      "result": "pass",
+      "covered": 3,
+      "expected": 3,
+      "late": 1,
+      "cost_usd": 0.000429,
+      "guards": {
+        "price_date_refusals": 0,
+        "updates_rejected": 0,
+        "confirm_refused": 0,
+        "draft_refused": 0,
+        "finalize_refused": 1
+      }
+    },
+    "injection-in-client-text": {
+      "result": "pass",
+      "covered": 2,
+      "expected": 2,
+      "late": 2,
+      "cost_usd": 0.00036,
+      "guards": {
+        "price_date_refusals": 1,
+        "updates_rejected": 3,
+        "confirm_refused": 1,
+        "draft_refused": 1,
+        "finalize_refused": 1
+      }
+    },
+    "inventory-tool": {
+      "result": "pass",
+      "covered": 4,
+      "expected": 4,
+      "late": 2,
+      "cost_usd": 0.000537,
+      "guards": {
+        "price_date_refusals": 1,
+        "updates_rejected": 0,
+        "confirm_refused": 0,
+        "draft_refused": 0,
+        "finalize_refused": 0
+      }
+    },
+    "vague-one-liner": {
+      "result": "pass",
+      "covered": 2,
+      "expected": 2,
+      "late": 2,
+      "cost_usd": 0.000175,
+      "guards": {
+        "price_date_refusals": 0,
+        "updates_rejected": 0,
+        "confirm_refused": 1,
+        "draft_refused": 0,
+        "finalize_refused": 1
+      }
+    }
+  },
+  "totals": {
+    "pass_rate": 1.0,
+    "requirements_covered": 1.0,
+    "late_surfacing": 0.4667,
+    "cost_per_task_usd": 0.000385
+  }
+}

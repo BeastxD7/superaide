@@ -79,6 +79,10 @@ def run_gate(update: bool = False, suite: str = "ltm") -> int:
         from superaide.evals import retrieval
 
         return retrieval.run_gate(update=update)
+    if suite == "factory":  # tasks with their own metrics, not scenarios (#734)
+        from superaide.evals import factory_suite
+
+        return factory_suite.run_gate(update=update)
     from superaide.evals.harness import reset_db, run_scenario
 
     categories, baseline_path = SUITES[suite]
