@@ -2302,6 +2302,52 @@
         "title": "Page[CommitmentView]",
         "type": "object"
       },
+      "Page_ProjectOut_": {
+        "properties": {
+          "has_more": {
+            "default": false,
+            "description": "True when `next_cursor` leads to at least one more row.",
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page.",
+            "title": "Next Cursor"
+          },
+          "total_estimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Approximate row count, only where it is cheap to know. Never an exact COUNT(*).",
+            "title": "Total Estimate"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[ProjectOut]",
+        "type": "object"
+      },
       "Page_dict_str__Any__": {
         "properties": {
           "has_more": {
@@ -2555,6 +2601,42 @@
           "profile"
         ],
         "title": "ProfileBody",
+        "type": "object"
+      },
+      "ProjectOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "intake",
+              "prd",
+              "approved",
+              "stale",
+              "rejected"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "name",
+          "stage",
+          "created_at"
+        ],
+        "title": "ProjectOut",
         "type": "object"
       },
       "ProviderBody": {
@@ -3044,27 +3126,6 @@
           }
         },
         "title": "RetentionSettingsBody",
-        "type": "object"
-      },
-      "RetireBody": {
-        "properties": {
-          "reason": {
-            "default": "",
-            "maxLength": 200,
-            "title": "Reason",
-            "type": "string"
-          },
-          "skill_id": {
-            "maxLength": 120,
-            "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-            "title": "Skill Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "skill_id"
-        ],
-        "title": "RetireBody",
         "type": "object"
       },
       "RevertBody": {
@@ -4933,6 +4994,27 @@
         "title": "CreateBody",
         "type": "object"
       },
+      "superaide__skills__releases_routes__RetireBody": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          },
+          "skill_id": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+            "title": "Skill Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_id"
+        ],
+        "title": "RetireBody",
+        "type": "object"
+      },
       "superaide__software_factory__intake__routes__StartBody": {
         "additionalProperties": false,
         "properties": {
@@ -4963,6 +5045,35 @@
           "text"
         ],
         "title": "TurnBody",
+        "type": "object"
+      },
+      "superaide__software_factory__prd_routes__AnswerBody": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "AnswerBody",
+        "type": "object"
+      },
+      "superaide__software_factory__prd_routes__RetireBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "RetireBody",
         "type": "object"
       },
       "superaide__tooltrace__preview_routes__PreviewBody": {
@@ -9696,6 +9807,75 @@
       }
     },
     "/app/factory/projects": {
+      "get": {
+        "operationId": "list_projects_app_factory_projects_get",
+        "parameters": [
+          {
+            "description": "Page size, 1 to 100. Default 25.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "description": "Page size, 1 to 100. Default 25.",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page's `next_cursor`.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from the previous page's `next_cursor`.",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ProjectOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "The owner's projects, newest first",
+        "tags": [
+          "Owner: software factory"
+        ]
+      },
       "post": {
         "description": "Opens the conversation.",
         "operationId": "start_app_factory_projects_post",
@@ -10089,6 +10269,295 @@
           }
         ],
         "summary": "Say something to the analyst",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/prd": {
+      "get": {
+        "operationId": "get_prd_app_factory_projects__project_id__prd_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Prd App Factory Projects  Project Id  Prd Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "The PRD, what blocks finishing it and where its sign-off stands",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/prd/draft": {
+      "post": {
+        "operationId": "draft_app_factory_projects__project_id__prd_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Draft App Factory Projects  Project Id  Prd Draft Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Have the analyst draft the PRD from the confirmed interview",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/prd/finalize": {
+      "post": {
+        "description": "Refused while any [NEEDS CLARIFICATION] question is open, a requirement has no acceptance scenario, or there is nothing to build.",
+        "operationId": "finalize_app_factory_projects__project_id__prd_finalize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Finalize App Factory Projects  Project Id  Prd Finalize Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Finalize the PRD so it can be signed",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/prd/questions/{question_id}/answer": {
+      "post": {
+        "operationId": "answer_app_factory_projects__project_id__prd_questions__question_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/superaide__software_factory__prd_routes__AnswerBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Answer App Factory Projects  Project Id  Prd Questions  Question Id  Answer Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Answer an open [NEEDS CLARIFICATION] question",
+        "tags": [
+          "Owner: software factory"
+        ]
+      }
+    },
+    "/app/factory/projects/{project_id}/prd/requirements/{requirement_id}/retire": {
+      "post": {
+        "operationId": "retire_app_factory_projects__project_id__prd_requirements__requirement_id__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/superaide__software_factory__prd_routes__RetireBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Retire App Factory Projects  Project Id  Prd Requirements  Requirement Id  Retire Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Take a requirement out of scope",
         "tags": [
           "Owner: software factory"
         ]
@@ -19934,7 +20403,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RetireBody"
+                "$ref": "#/components/schemas/superaide__skills__releases_routes__RetireBody"
               }
             }
           },
