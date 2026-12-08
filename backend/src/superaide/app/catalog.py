@@ -58,6 +58,22 @@ def catalog(settings: Settings) -> list[dict[str, Any]]:
             "never": [],
             "channels": [],
         },
+        {
+            "slug": "factory",
+            "name": "The Factory",
+            "role": "Software factory",
+            "status": "coming_soon",
+            "hue": "indigo",
+            "stage": "In design",
+            "price": "Coming soon",
+            "tagline": (
+                "Takes a client's problem to a signed-off plan, then a reviewed pull request. "
+                "A person approves every step that matters."
+            ),
+            "skills": [],
+            "never": [],
+            "channels": [],
+        },
     ]
 
 
