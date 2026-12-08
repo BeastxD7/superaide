@@ -23,7 +23,15 @@ RUN_STATES = ("pending", "running", "waiting", "succeeded", "failed", "cancelled
 STEP_STATES = ("pending", "running", "succeeded", "failed", "skipped")
 ARTIFACT_KINDS = ("requirements", "design", "tasks", "other")
 # The human gates of ADR 0017 decision 3.
-APPROVAL_KINDS = ("prd_baseline", "price_timeline", "change_order", "security_choice", "deploy", "acceptance")
+APPROVAL_KINDS = (
+    "prd_baseline",
+    "plan",
+    "price_timeline",
+    "change_order",
+    "security_choice",
+    "deploy",
+    "acceptance",
+)
 APPROVAL_DECISIONS = ("approved", "rejected")
 
 IMMUTABLE_TABLES = ("factory_artifact_version", "factory_event", "factory_approval")
