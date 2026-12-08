@@ -27,8 +27,8 @@ from superaide.software_factory.models import (
 
 MAX_LIST = 100
 
-# Project-scoped memory does not exist yet (ADR 0017 decision 4, phase 1 later issue). Whatever will hold a
-# project's memory registers here and is called, inside the same transaction, before the project row goes.
+# Whatever holds a project's data outside the factory tables (project memory, #733) registers here and is
+# called, inside the same transaction, before the project row goes.
 Purger = Callable[[Session, uuid.UUID], int]
 PROJECT_PURGERS: dict[str, Purger] = {}
 

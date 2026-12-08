@@ -1,6 +1,6 @@
 """What other packages may use from the software factory (ADR 0015)."""
 
-from superaide.software_factory import prd
+from superaide.software_factory import prd, project_memory
 from superaide.software_factory.service import (
     PROJECT_PURGERS,
     FactoryError,
@@ -24,6 +24,7 @@ from superaide.software_factory.service import (
 
 __all__ = [
     "prd",
+    "project_memory",
     "PROJECT_PURGERS",
     "FactoryError",
     "add_step",
