@@ -62,6 +62,13 @@ def view(project: Project, st: intake.State, **extra: Any) -> dict[str, Any]:
     }
 
 
+def model_ready(agent: Any) -> bool:
+    """A real model, or a scripted one in tests; the offline echo cannot interview anyone."""
+    from superaide.brain.wiring import brain_ready, demo_responder
+
+    return brain_ready(agent.settings) or getattr(agent.llm, "responder", None) is not demo_responder
+
+
 def make_router(get_agent: Callable[[], Any]) -> APIRouter:
     router = APIRouter(
         prefix="/app/factory/projects",
@@ -71,13 +78,6 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
 
     def refused(exc: intake.IntakeError) -> HTTPException:
         return HTTPException(exc.status, str(exc))
-
-    def model_ready() -> bool:
-        """A real model, or a scripted one in tests; the offline echo cannot interview anyone."""
-        from superaide.brain.wiring import brain_ready, demo_responder
-
-        agent = get_agent()
-        return brain_ready(agent.settings) or getattr(agent.llm, "responder", None) is not demo_responder
 
     @router.post("", summary="Start a project and its intake chat", description="Opens the conversation.")
     def start(body: StartBody, person_id: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
@@ -107,7 +107,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         with session_scope() as s:
             try:
                 project = intake.mine(s, person_id, project_id, lock=True)
-                if not model_ready():
+                if not model_ready(agent):
                     st = intake.load(s, project.id)
                     return view(project, st, paused=True, message=PAUSED.format(why="No AI model is connected."))
                 result = intake.take_turn(s, agent.llm, agent.settings.model_chat, project, body.text)

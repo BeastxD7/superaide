@@ -1,5 +1,6 @@
 import {
   AlarmClock,
+  Factory,
   BookOpen,
   Brain,
   GraduationCap,
@@ -35,6 +36,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { href: '/dashboard/notebook', label: 'Notebook', icon: BookOpen },
       { href: '/dashboard/learning', label: 'Learning', icon: GraduationCap, learning: true },
       { href: '/dashboard/people', label: 'People', icon: Users },
+      { href: '/dashboard/factory', label: 'Software factory', icon: Factory },
     ],
   },
   {

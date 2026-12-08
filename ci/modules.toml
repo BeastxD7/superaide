@@ -331,7 +331,11 @@ src = [
 tests = [
   "backend/tests/software_factory/**",
 ]
-e2e = []
+e2e = [
+  "e2e/tests/factory/factory-prd.spec.ts",
+  "e2e/tests/factory/factory-prd.mobile.spec.ts",
+  "e2e/tests/factory/factory-prd.brain.spec.ts",
+]
 
 [modules.forknight]
 src = [

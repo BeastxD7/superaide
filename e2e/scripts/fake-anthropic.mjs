@@ -40,7 +40,35 @@ createServer((req, res) => {
         prediction: { expectation: 'The owner reads the reply.', confidence: 0.5 },
       })
     }
-    if (system.includes('This is a rehearsal')) {
+    const userText = JSON.stringify(parsed?.messages ?? '')
+    if (system.includes('business analyst of a small software studio')) {
+      // The software factory's interview (#735): settle the first open checklist topic with the client's own words.
+      const content = String(parsed?.messages?.[0]?.content ?? '')
+      const said = /<client_message>\n([\s\S]*?)\n<\/client_message>/.exec(content)?.[1]?.trim() ?? ''
+      const open = /^- (\w+): .*: open$/m.exec(content)?.[1]
+      text = JSON.stringify({
+        reply: open ? 'Thanks, that is clear. Tell me about the next topic.' : 'Thanks. Anything else you want to add?',
+        updates: open && said.length >= 3 ? [{ item: open, status: 'answered', answer: said.slice(0, 300), reason: '', quote: said.slice(0, 40) }] : [],
+        wants_to_finish: false,
+      })
+    } else if (system.includes('business analyst of a software project')) {
+      // The PRD draft (#735): one requirement, and one open question until the client has answered it.
+      const answered = userText.includes('Clarification')
+      const revises = userText.includes('R-001:')
+      text = JSON.stringify({
+        requirements: [
+          {
+            id: revises ? 'R-001' : null,
+            title: 'Assign a delivery job',
+            description: 'A dispatcher creates a job and picks a driver. The driver is told straight away.',
+            scenarios: [{ title: 'Assigning', given: ['a new job'], when: ['the dispatcher picks a driver'], then: ['the driver sees the job'] }],
+          },
+        ],
+        assumptions: ['People use it on their phones.'],
+        decisions: [],
+        open_questions: answered ? [] : ['Which mail account should notifications come from?'],
+      })
+    } else if (system.includes('This is a rehearsal')) {
       // The rehearsal room (#58): the other side raises an objection.
       text = 'That is a big ask. What has changed since your last review?'
     } else if (system.includes('three-point debrief')) {

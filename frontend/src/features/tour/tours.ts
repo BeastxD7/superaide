@@ -2,7 +2,7 @@
 // text is written here, so a wording change is one edit. A step whose element is not on screen (a collapsed
 // sidebar on a phone, a feature that is off) is left out of that run, never shown pointing at nothing.
 
-export type TourId = 'welcome' | 'home' | 'chat' | 'connections' | 'notebook' | 'approvals' | 'settings'
+export type TourId = 'welcome' | 'home' | 'chat' | 'connections' | 'notebook' | 'approvals' | 'settings' | 'factory'
 
 export type TourStep = {
   /** The value of the target's data-tour attribute. */
@@ -52,6 +52,19 @@ export const TOURS: Record<PageTourId, { label: string; steps: TourStep[] }> = {
       { target: 'approvals-list', title: 'Your yes comes first', body: 'When {name} wants to do something that has side effects, such as sending an email, it waits here until you approve it.' },
     ],
   },
+  factory: {
+    label: 'Software factory',
+    steps: [
+      { target: 'factory-start', title: 'Start with a name', body: 'Name your project and the analyst opens an interview. Planning and building are not available yet: this phase ends with a PRD you sign.' },
+      { target: 'factory-projects', title: 'Your projects', body: 'Every project and where it stands: interview, PRD in progress, or approved. Open one to continue.' },
+      { target: 'factory-checklist', title: 'Eight topics to cover', body: 'The analyst asks about users, flows, data, integrations, branding, needs, limits and success. The list is fixed: the analyst cannot skip or close a topic for you.' },
+      { target: 'factory-confirm', title: 'That\'s all', body: 'This button stays off until every topic is covered, and it tells you which ones are still open. Only you can end the interview.' },
+      { target: 'factory-prd', title: 'The PRD', body: 'A plain-language list of what will be built, each item with an ID such as R-001 and a way to check it. Remove what you do not want.' },
+      { target: 'factory-questions', title: 'Open questions', body: 'Anything the analyst could not settle is marked NEEDS CLARIFICATION. Answer each one: the PRD cannot be finalized while any is open.' },
+      { target: 'factory-finalize', title: 'Finalize', body: 'Freezes this version so you can read it once and sign exactly that.' },
+      { target: 'factory-approve', title: 'Your signature', body: 'Approval records who, when and a short fingerprint of the version. Change the PRD later and the signature stops counting until you sign again.' },
+    ],
+  },
   settings: {
     label: 'Settings',
     steps: [
@@ -71,8 +84,9 @@ export function tourForPath(pathname: string): PageTourId | null {
     ['/dashboard/notebook', 'notebook'],
     ['/dashboard/approvals', 'approvals'],
     ['/dashboard/settings', 'settings'],
+    ['/dashboard/factory', 'factory'],
   ]
-  return map.find(([p]) => pathname === p)?.[1] ?? null
+  return map.find(([p]) => pathname === p || (p === '/dashboard/factory' && pathname.startsWith(`${p}/`)))?.[1] ?? null
 }
 
 export function fill(text: string, name: string): string {

@@ -26,7 +26,7 @@ from superaide.platform.db.session import session_scope
 # The tours the front end knows. "welcome" is the first-run prompt; the others are the per-page tours.
 __all__ = ["TOURS", "make_contact_record_router", "make_tour_router"]  # the doors other packages may use
 
-TOURS = ("welcome", "chat", "home", "connections", "notebook", "approvals", "settings")
+TOURS = ("welcome", "chat", "home", "connections", "notebook", "approvals", "settings", "factory")
 
 
 class TourStatus(BaseModel):

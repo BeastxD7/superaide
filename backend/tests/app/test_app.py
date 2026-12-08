@@ -61,7 +61,7 @@ def test_marketplace_lists_ava_as_available(client):
     assert ava["status"] == "available" and ava["hired"] is False and "hired_by" not in ava
     assert any(a["status"] == "coming_soon" for a in agents)
     factory = next(a for a in agents if a["slug"] == "factory")  # shown as designed, never as available (ADR 0017)
-    assert factory["status"] == "coming_soon" and factory["stage"] == "In design"
+    assert factory["status"] == "coming_soon" and factory["stage"] == "Phase 1 live: discovery and PRD"
 
 
 def test_hiring_needs_an_account_and_consent_and_everyone_gets_their_own(client, browser):

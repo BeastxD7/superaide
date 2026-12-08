@@ -64,11 +64,11 @@ def catalog(settings: Settings) -> list[dict[str, Any]]:
             "role": "Software factory",
             "status": "coming_soon",
             "hue": "indigo",
-            "stage": "In design",
+            "stage": "Phase 1 live: discovery and PRD",
             "price": "Coming soon",
             "tagline": (
-                "Takes a client's problem to a signed-off plan, then a reviewed pull request. "
-                "A person approves every step that matters."
+                "Discovery and the signed-off PRD are available now, from Software factory in your workspace. "
+                "Planning, building and review are still coming. A person approves every step that matters."
             ),
             "skills": [],
             "never": [],

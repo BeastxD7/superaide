@@ -9,6 +9,7 @@ from superaide.software_factory.approval import (
     decide,
     require_approved_baseline,
 )
+from superaide.software_factory.prd_routes import make_router as make_prd_router
 from superaide.software_factory.routes import make_router
 from superaide.software_factory.service import (
     PROJECT_PURGERS,
@@ -40,6 +41,7 @@ __all__ = [
     "StaleApproval",
     "decide",
     "make_router",
+    "make_prd_router",
     "require_approved_baseline",
     "project_memory",
     "PROJECT_PURGERS",
