@@ -124,6 +124,7 @@ TABLES: tuple[str, ...] = (
     "factory_artifact_version",  # immutable, hashed
     "factory_event",  # append-only
     "factory_approval",  # append-only
+    "factory_memory",  # facts learned inside one project (ADR 0017, #733)
     "approval_event",  # counts and timings of approval cards, no text (#407)
 )
 
