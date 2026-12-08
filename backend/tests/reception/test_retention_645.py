@@ -20,8 +20,8 @@ from superaide.memory.models import Event
 from superaide.memory.recall.retrieval import recall_scoped, visitor_rows
 from superaide.platform.db.session import session_scope
 from superaide.proactive import notify
-from superaide.reception.inbox import awareness_line
 from superaide.reception.models import ReceptionMessage
+from superaide.reception.priority import right_now_line
 from tests.conftest import sl
 from tests.reception.test_inbox import OWNER, Owner, ask, model, write  # noqa: F401
 from tests.reception.test_reception import (  # noqa: F401  (fixtures and helpers)
@@ -72,7 +72,7 @@ def test_an_old_visitor_message_is_in_the_owners_inbox_with_its_date_but_not_wai
     opened = ask(ava, model)  # still open: listed as unanswered since a date, never "waiting"
     assert "unanswered since" in opened and "waiting " not in opened.split("since")[0].split("·")[-1]
     with session_scope() as s:
-        assert awareness_line(s) == ""  # the prompt's "People waiting" line has a recency rule
+        assert right_now_line(s) == ""  # the prompt's "People waiting" line has a recency rule
     row_id = shown.split("- id ")[1].split(" ")[0]
     assert ASKED in ask(ava, model, {"id": row_id}, "what did she say?")  # the words are readable too
 
@@ -81,7 +81,7 @@ def test_a_recent_open_message_is_still_waiting_and_in_the_prompt_line(owner_wor
     write(ava, script, ASKED)
     age(26)
     with session_scope() as s:
-        assert "Meera on Slack, waiting" in awareness_line(s)
+        assert "Meera on Slack, waiting" in right_now_line(s)
     assert "waiting 26 days" in ask(ava, model)
 
 
