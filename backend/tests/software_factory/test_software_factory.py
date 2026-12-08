@@ -203,12 +203,12 @@ def test_deleting_a_project_removes_everything_it_holds_and_nothing_else(world):
         run = api.start_run(s, pid, "prd")
         api.add_step(s, run, "analyst", "interview", "k1")
         seen: list[uuid.UUID] = []
-        api.PROJECT_PURGERS["project_memory"] = lambda _s, p: seen.append(p) or 3
+        api.PROJECT_PURGERS["test_purger"] = lambda _s, p: seen.append(p) or 3
         try:
             counts = api.delete_project(s, pid)
         finally:
-            api.PROJECT_PURGERS.pop("project_memory")
-        assert seen == [pid] and counts["project_memory"] == 3
+            api.PROJECT_PURGERS.pop("test_purger")
+        assert seen == [pid] and counts["test_purger"] == 3
         assert counts["factory_artifact_version"] == 2 and counts["factory_approval"] == 1
     with session_scope() as s:
         for model in (Run, Step, Artifact, ArtifactVersion, Approval, FactoryEvent):

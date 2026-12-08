@@ -11,7 +11,19 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, event
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    event,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.schema import DDL
@@ -25,6 +37,10 @@ ARTIFACT_KINDS = ("requirements", "design", "tasks", "other")
 # The human gates of ADR 0017 decision 3.
 APPROVAL_KINDS = ("prd_baseline", "price_timeline", "change_order", "security_choice", "deploy", "acceptance")
 APPROVAL_DECISIONS = ("approved", "rejected")
+
+MEMORY_KINDS = ("fact", "decision", "constraint", "preference", "document", "instruction_file")
+MEMORY_SOURCES = ("chat", "owner", "document", "client_file")
+MEMORY_AUDIENCES = ("project", "owner")
 
 IMMUTABLE_TABLES = ("factory_artifact_version", "factory_event", "factory_approval")
 
@@ -122,6 +138,29 @@ class ArtifactVersion(Scoped, Base):
     content_hash: Mapped[str] = mapped_column(String(64))
     parent_hash: Mapped[str] = mapped_column(String(64), default="")  # hash of the version this one replaces
     author: Mapped[str] = mapped_column(String(40))  # a role name or "owner"; display only
+
+
+class FactoryMemory(Scoped, Base):
+    """A fact learned inside one project (ADR 0017 decision 4). It is readable only with that project's id, filtered
+    in SQL (`project_memory.project_filter`), and goes with the project (cascade plus the registered purger).
+    Everything that came from the client is `tainted`: data to quote, never an instruction."""
+
+    __tablename__ = "factory_memory"
+    __table_args__ = (
+        UniqueConstraint("project_id", "kind", "content_hash", name="uq_factory_memory_content"),
+        Index("ix_factory_memory_fts", text("to_tsvector('english', content)"), postgresql_using="gin"),
+        Index("ix_factory_memory_project_created", "project_id", text("created_at DESC"), text("id DESC")),
+    )
+
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("factory_project.id", ondelete="CASCADE"), index=True)
+    content: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(20), default="fact")
+    source: Mapped[str] = mapped_column(String(16), default="chat")
+    source_ref: Mapped[str] = mapped_column(String(200), default="")  # a file name, for display
+    # project: the project's agents may use it · owner: only the owner's own view (never the client-facing agent)
+    audience: Mapped[str] = mapped_column(String(8), default="project")
+    tainted: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
 class FactoryEvent(Scoped, Base):
