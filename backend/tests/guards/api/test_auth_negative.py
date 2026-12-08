@@ -720,6 +720,20 @@ def test_the_settings_profile_route_needs_the_csrf_header_and_refuses_bad_input(
     assert owner.put("/app/profile", json={}).status_code == 422
 
 
+def test_the_factory_sign_off_needs_a_session_the_header_and_a_valid_body(browser, owner):
+    """#732: the PRD baseline sign-off is an owner action. No session is a 401, no header a 403, a malformed body a 422,
+    and an unknown project a 404 for the owner, never a 500."""
+    path = "/app/factory/projects/6f1f5b8e-0000-4000-8000-00000000000d/approvals/prd-baseline"
+    body = {"decision": "approved", "content_hash": "0" * 64}
+    assert browser().post(path, json=body).status_code == 401
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    assert plain.post(path, json=body).status_code == 403
+    assert owner.post(path, json={"decision": "approved"}).status_code == 422
+    assert owner.post(path, json=body).status_code == 404
+    assert owner.post("/app/factory/projects/not-a-uuid/approvals/prd-baseline", json=body).status_code == 422
+
+
 def test_the_factory_intake_routes_need_the_csrf_header_and_refuse_bad_input(browser, owner):
     plain = browser(csrf=False)
     plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))

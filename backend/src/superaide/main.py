@@ -299,6 +299,9 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             event="retention_read_settings",
         )
     )
+    from superaide.software_factory.api import make_router as make_factory_router
+
+    app.include_router(make_factory_router())
     from superaide.app.settings_profile import make_router as make_profile_router
 
     app.include_router(make_profile_router())

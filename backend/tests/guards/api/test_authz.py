@@ -27,6 +27,8 @@ ACCOUNT_ONLY = {("POST", "/app/hire")}  # any signed-in account (tested in test_
 ID_ROUTES = {
     ("GET", "/app/passages/{chunk_id}"),  # a cited passage of a shared file (#47)
     ("GET", "/app/people/{contact_id}"),  # one person's record (#500)
+    ("GET", "/app/factory/projects/{project_id}/baseline"),  # software factory (#732): not the owner's project
+    ("GET", "/app/factory/projects/{project_id}/approvals"),
     ("GET", "/app/factory/projects/{project_id}/intake"),  # a factory project's intake chat (#729)
 }
 # Owner routes behind a setting that's off by default: the owner gets 404 until it's on (ADR 0010

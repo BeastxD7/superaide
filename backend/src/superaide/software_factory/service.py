@@ -103,8 +103,16 @@ def events(session: Session, project_id: uuid.UUID, after_seq: int = 0, limit: i
     return list(session.scalars(stmt))
 
 
+# Phase 2 and later (ADR 0017): nothing past the PRD starts on a baseline the owner has not signed.
+GATED_PHASES = ("design", "build", "review", "deliver")
+
+
 def start_run(session: Session, project_id: uuid.UUID, phase: str) -> Run:
     _locked_project(session, project_id)
+    if phase in GATED_PHASES:
+        from superaide.software_factory.approval import require_approved_baseline
+
+        require_approved_baseline(session, project_id)
     run = Run(project_id=project_id, phase=phase, state="running", started_at=datetime.now(UTC))
     session.add(run)
     session.flush()
@@ -114,6 +122,10 @@ def start_run(session: Session, project_id: uuid.UUID, phase: str) -> Run:
 
 def add_step(session: Session, run: Run, role: str, name: str, idempotency_key: str) -> Step:
     """Idempotent: the same key in the same run returns the step that already exists."""
+    if run.phase in GATED_PHASES:  # the baseline may have gone stale since the run started
+        from superaide.software_factory.approval import require_approved_baseline
+
+        require_approved_baseline(session, run.project_id)
     existing = session.scalar(select(Step).where(Step.run_id == run.id, Step.idempotency_key == idempotency_key))
     if existing is not None:
         return existing

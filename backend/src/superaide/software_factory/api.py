@@ -1,6 +1,15 @@
 """What other packages may use from the software factory (ADR 0015)."""
 
-from superaide.software_factory import prd, project_memory
+from superaide.software_factory import approval, prd, project_memory
+from superaide.software_factory.approval import (
+    BaselineNotApproved,
+    GateError,
+    NotYourProject,
+    StaleApproval,
+    decide,
+    require_approved_baseline,
+)
+from superaide.software_factory.routes import make_router
 from superaide.software_factory.service import (
     PROJECT_PURGERS,
     FactoryError,
@@ -23,7 +32,15 @@ from superaide.software_factory.service import (
 )
 
 __all__ = [
+    "approval",
     "prd",
+    "BaselineNotApproved",
+    "GateError",
+    "NotYourProject",
+    "StaleApproval",
+    "decide",
+    "make_router",
+    "require_approved_baseline",
     "project_memory",
     "PROJECT_PURGERS",
     "FactoryError",
