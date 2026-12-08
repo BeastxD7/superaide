@@ -324,6 +324,15 @@ tests = [
 ]
 e2e = []
 
+[modules.software_factory]
+src = [
+  "backend/src/superaide/software_factory/**",
+]
+tests = [
+  "backend/tests/software_factory/**",
+]
+e2e = []
+
 [modules.forknight]
 src = [
   "backend/src/superaide/features/forknight/**",

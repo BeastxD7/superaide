@@ -174,6 +174,7 @@ from superaide.presence import models as _presence_models  # noqa: E402, F401
 from superaide.proactive import models as _proactive_models  # noqa: E402, F401
 from superaide.reception import models as _reception_models  # noqa: E402, F401
 from superaide.skills import models as _skills_models  # noqa: E402, F401
+from superaide.software_factory import models as _software_factory_models  # noqa: E402, F401
 from superaide.tooltrace import models as _tooltrace_models  # noqa: E402, F401
 from superaide.triage import models as _triage_models  # noqa: E402, F401
 from superaide.trust import models as _trust_models  # noqa: E402, F401

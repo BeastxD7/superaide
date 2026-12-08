@@ -117,6 +117,13 @@ TABLES: tuple[str, ...] = (
     "reply_draft",  # replies drafted for the owner to approve (#485)
     "commitment",  # promises with a person and a time, owner-private (#480)
     "takeover",  # the owner is handling a visitor conversation, Ava stays out of it (#493)
+    "factory_project",  # software factory (ADR 0017, #728)
+    "factory_run",
+    "factory_step",
+    "factory_artifact",
+    "factory_artifact_version",  # immutable, hashed
+    "factory_event",  # append-only
+    "factory_approval",  # append-only
     "approval_event",  # counts and timings of approval cards, no text (#407)
 )
 
