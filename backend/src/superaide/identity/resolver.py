@@ -9,13 +9,14 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from superaide.channels import registry
 from superaide.channels.base import InboundMessage
 from superaide.identity.models import ChannelIdentity, Person
 from superaide.identity.trust import Trust
 from superaide.platform.audit import audit
 
 # Channels whose links are bound to the endpoint (bot or app) that confirmed them.
-BOUND_PROVIDERS = ("telegram", "slack")
+BOUND_PROVIDERS = registry.bound_providers()
 
 
 @dataclass

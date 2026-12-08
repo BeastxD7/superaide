@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from superaide.app import accounts
 from superaide.app.deps import owner_person_id, telegram_username
+from superaide.channels import registry
 from superaide.channels.base import bot_id
 from superaide.identity import linking
 from superaide.identity.auth.routes import reject_nul_text, require_csrf_header
@@ -36,9 +37,11 @@ def mask_account(identity: ChannelIdentity) -> str:
 
 def endpoint_label(provider: str, key: str, current_bot: str, username: str | None) -> str:
     if not key:
-        return "not confirmed on a bot yet" if provider == "telegram" else "not confirmed on an app yet"
+        return "not confirmed on an app yet" if provider == "slack" else "not confirmed on a bot yet"
     if provider == "telegram":
         return f"@{username}" if key == current_bot and username else f"bot {key}"
+    if provider == "discord":
+        return f"bot {key}"
     team, _, app = key.partition("/")
     return f"app {app} in workspace {team}" if app else f"workspace {team}"
 
@@ -73,12 +76,12 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
         return bot_id(token), telegram_username(token)
 
     def linked_identity(s: Session, identity_id: uuid.UUID, person_id: uuid.UUID) -> ChannelIdentity:
-        """Only the signed-in owner's own Telegram or Slack accounts; anything else looks absent."""
+        """Only the signed-in owner's own linked chat accounts; anything else looks absent."""
         identity = s.get(ChannelIdentity, identity_id)
         if (
             identity is None
             or identity.person_id != person_id
-            or identity.provider not in ("telegram", "slack")
+            or identity.provider not in registry.providers()
             or identity.lifecycle != "active"
         ):
             raise HTTPException(404, "No such linked account")
@@ -100,7 +103,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
                 .where(
                     ChannelIdentity.person_id == person_id,
                     ChannelIdentity.lifecycle == "active",
-                    ChannelIdentity.provider.in_(("telegram", "slack")),
+                    ChannelIdentity.provider.in_(registry.providers()),
                 )
                 .order_by(ChannelIdentity.provider, ChannelIdentity.created_at)
             ).all()
@@ -127,7 +130,7 @@ def make_router(get_agent: Callable[[], Any]) -> APIRouter:
                                 "endpoint": endpoint_label(identity.provider, str(pending["endpoint"]), bot, username),
                                 "since": pending.get("since"),
                                 # A Telegram link can only be made for the bot that is connected now.
-                                "can_confirm": identity.provider == "slack"
+                                "can_confirm": identity.provider != "telegram"
                                 or (pending["endpoint"] == bot and bool(username)),
                             }
                             if pending

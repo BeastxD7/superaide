@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from superaide.approvals.api import seal
 from superaide.approvals.models import Approval
+from superaide.channels import registry
 from superaide.channels.base import InboundMessage
 from superaide.identity.linking import detect_claimed_name, plain_name, start_challenge, trusted_identities
 from superaide.identity.models import ChannelIdentity, IdentityClaim, IdentityLinkEvent, Person
@@ -271,7 +272,7 @@ SIBLING_CLOSED = "system (another contact was picked)"
 
 
 def _channel_name(provider: str) -> str:
-    return {"telegram": "Telegram", "slack": "Slack"}.get(provider, provider.capitalize())
+    return registry.display(provider)
 
 
 def _open_before(session: Session, identity_id: uuid.UUID, now: datetime) -> bool:
@@ -325,7 +326,7 @@ def ask_owner(session: Session, identity: ChannelIdentity, claimed: str, people:
 def _messengers() -> dict[str, object]:
     from superaide.proactive import notify
 
-    return {p: m for p in ("telegram", "slack") if (m := notify.messenger_for(p)) is not None}
+    return {p: m for p in registry.providers() if (m := notify.messenger_for(p)) is not None}
 
 
 def execute(session: Session, approval: Approval) -> str:

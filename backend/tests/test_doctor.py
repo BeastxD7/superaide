@@ -152,6 +152,19 @@ def test_slack_tokens_and_socket_mode(tmp_path):
     assert one(doctor.slack, ctx(tmp_path, s=half)).status == doctor.FAIL
 
 
+def test_discord_token(tmp_path):
+    token = "MTIzNDU2Nzg5MDEyMzQ1Njc4.GxYzAb." + "k" * 27
+    assert one(doctor.discord, ctx(tmp_path)).status == doctor.OK  # not set: optional
+    s = settings(discord_bot_token=token)
+    ok = fake(lambda req: httpx.Response(200, json={"id": "123456789012345678", "username": "ava", "bot": True}))
+    assert one(doctor.discord, ctx(tmp_path, http=ok, s=s)).status == doctor.OK
+    refused = one(doctor.discord, ctx(tmp_path, http=fake(lambda req: httpx.Response(401)), s=s))
+    assert refused.status == doctor.FAIL and "DISCORD_BOT_TOKEN" in refused.fix
+    assert token not in refused.cause + refused.fix  # settings are named, values never printed
+    malformed = one(doctor.discord, ctx(tmp_path, s=settings(discord_bot_token="nope")))
+    assert malformed.status == doctor.FAIL and "doesn't look like" in malformed.cause
+
+
 def test_google_redirect_origin_not_allowed_and_localhost_public(tmp_path):
     s = settings(google_client_id="id", google_redirect_origins="https://other.example.test")
     r = one(doctor.google_redirects, ctx(tmp_path, s=s))

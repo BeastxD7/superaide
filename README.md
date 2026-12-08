@@ -15,7 +15,7 @@
 
 # Superaide
 
-**An AI assistant you hire, who answers the people who reach you on web, Telegram and Slack, and asks before she does anything that matters.** The first one is **Ava**. She starts as an apprentice: she watches, asks and learns, and nothing she does reaches anyone else without your approval.
+**An AI assistant you hire, who answers the people who reach you on web, Telegram, Slack and Discord direct messages, and asks before she does anything that matters.** The first one is **Ava**. She starts as an apprentice: she watches, asks and learns, and nothing she does reaches anyone else without your approval.
 
 <p align="center">
   <img src="docs/assets/screens/landing.png" alt="The Superaide landing page with the Ava orb and the headline: Hire an AI that grows up on the job" width="92%"/>
@@ -23,7 +23,7 @@
 
 ## What it does
 
-- **One assistant across channels.** The in-app web chat, Telegram and Slack, recognised by immutable platform ids, never by display names.
+- **One assistant across channels.** The in-app web chat, Telegram, Slack and Discord DMs, recognised by immutable platform ids, never by display names.
 - **One memory, with audience rules.** What Ava learns from you is shared across your own channels. Every note carries an audience, and the filter runs inside the SQL query, so private notes never reach a shared channel or a stranger.
 - **Approvals before anything is sent.** The model only proposes. Sending an email or changing your calendar needs your tap, bound to the exact content you saw.
 - **Gmail, Calendar and the web.** Read and draft mail, send with approval and an honest AI signature, manage events, research with citations, set reminders, talk by voice.
@@ -46,7 +46,7 @@ The full tour, with ten more diagrams and code pointers, is in [ARCHITECTURE.md]
 
 **Share it from your Mac:** `bash share.sh` (needs `brew install cloudflared`) opens a free Cloudflare quick tunnel and prints a public link. See `bash share.sh --help` for a fixed hostname and Google sign-in.
 
-**Something not working?** `cd backend && uv run superaide doctor` checks your settings file, database, migrations, pgvector, master key, ports, Telegram and Slack tokens, Google redirect addresses, public address and spend cap, and prints the exact fix for each problem. It only reads, never changes anything, and never prints a secret.
+**Something not working?** `cd backend && uv run superaide doctor` checks your settings file, database, migrations, pgvector, master key, ports, Telegram, Slack and Discord tokens, Google redirect addresses, public address and spend cap, and prints the exact fix for each problem. It only reads, never changes anything, and never prints a secret.
 
 **For development** (uv, Node 24 and Docker):
 

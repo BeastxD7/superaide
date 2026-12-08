@@ -139,6 +139,10 @@ class SlackCheckBody(BaseModel):
     app_token: str | None = Field(default=None, max_length=300)
 
 
+class DiscordBody(BaseModel):
+    bot_token: str = Field(min_length=20, max_length=200)
+
+
 class SlackBody(BaseModel):
     bot_token: str = Field(min_length=10, max_length=300)
     app_token: str = Field(min_length=10, max_length=300)
@@ -152,6 +156,18 @@ GUIDES = {
             "Pick a name (e.g. Ava for Jordan) and a username ending in bot.",
             "BotFather replies with a token like 123456789:AAE…. Copy it.",
             "Paste it here. Then open your bot once so it knows it's you.",
+        ],
+    },
+    "discord": {
+        "url": "https://discord.com/developers/applications",
+        "steps": [
+            "Open the Discord Developer Portal and press New Application. Name it Ava (or your assistant's name).",
+            "Open the Bot page, press Reset Token and copy the token. Nothing else on that page needs changing: "
+            "Ava reads direct messages without the privileged intents.",
+            "Under Installation, let people add the app to their account (User Install), or use OAuth2 with the "
+            "bot scope to share a server with it, so Discord lets people message the bot.",
+            "Paste the token here. Then press Link my Discord account and send the code it shows to your bot in a "
+            "direct message, so Ava knows it's you there.",
         ],
     },
     "google": {
@@ -241,6 +257,13 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
                     raise HTTPException(
                         409, "This bot is already connected to another Ava. Create a new bot with @BotFather."
                     ) from exc
+            if provider == "discord":  # each owner's own Discord bot, serving their Ava only
+                try:
+                    endpoints.register_discord(s, checked.meta["bot_id"])
+                except endpoints.EndpointTaken as exc:
+                    raise HTTPException(
+                        409, "This Discord bot is already connected to another Ava. Create a new application for yours."
+                    ) from exc
             if provider == "slack":  # each owner's own Slack app, serving their Ava only
                 try:
                     endpoints.register_slack(s, checked.values.get("team_id", ""), checked.values["app_token"])
@@ -316,8 +339,8 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
         "/{provider}/test-message",
         summary="Send a test message to your own account",
         description=(
-            "Sends one short message to your linked Telegram or Slack account, so you see the connection work. "
-            "Only to you; `provider` is `telegram` or `slack`."
+            "Sends one short message to your linked Telegram, Slack or Discord account, so you see the connection "
+            "work. Only to you; `provider` is `telegram`, `slack` or `discord`."
         ),
     )
     def test_message(provider: str, person_id: uuid.UUID = Depends(owner_person_id)) -> dict[str, Any]:
@@ -370,6 +393,21 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
             "slack",
             checked_or_400(lambda: check.check_slack(body.bot_token, body.app_token, http_client())),
             user_id,
+        )
+
+    @router.post(
+        "/discord",
+        summary="Connect Discord",
+        description="Checks the bot token with Discord, stores it encrypted and opens the bot's gateway connection.",
+    )
+    def connect_discord(
+        request: Request,
+        body: DiscordBody,
+        _: uuid.UUID = Depends(owner_person_id),
+        user_id: uuid.UUID = Depends(current_user_id),
+    ) -> dict[str, Any]:
+        return connect(
+            request, "discord", checked_or_400(lambda: check.check_discord(body.bot_token, http_client())), user_id
         )
 
     @router.post(
@@ -523,7 +561,7 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
         summary="Disconnect a service",
         description=(
             "Deletes the stored credential and stops its listener. "
-            "`provider` is `telegram`, `slack`, `google`, `deepgram` or `elevenlabs`."
+            "`provider` is `telegram`, `slack`, `discord`, `google`, `deepgram` or `elevenlabs`."
         ),
     )
     def disconnect(
@@ -532,7 +570,7 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
         _: uuid.UUID = Depends(owner_person_id),
         user_id: uuid.UUID = Depends(current_user_id),
     ) -> dict[str, Any]:
-        if provider not in {"telegram", "slack", "google", "deepgram", "elevenlabs"}:
+        if provider not in {"telegram", "slack", "discord", "google", "deepgram", "elevenlabs"}:
             raise HTTPException(404, "Unknown connection")
         with session_scope() as s:
             store.remove(s, provider, user_id=user_id)
@@ -541,7 +579,7 @@ def make_router(get_agent: Callable[[], Any], apply: Callable[[], dict[str, bool
 
                 for source in ("gmail", "calendar"):
                     erase_source(s, source)
-            if provider in ("telegram", "slack"):
+            if provider in ("telegram", "slack", "discord"):
                 endpoints.remove(s, provider)
             if provider in health.PROVIDERS:
                 health.reset(s, provider)

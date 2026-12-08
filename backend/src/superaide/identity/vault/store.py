@@ -35,6 +35,7 @@ FIELDS: dict[tuple[str, str], str] = {
     ("slack", "bot_token"): "slack_bot_token",
     ("slack", "app_token"): "slack_app_token",
     ("slack", "team_id"): "slack_team_id",
+    ("discord", "bot_token"): "discord_bot_token",
     ("google", "client_id"): "google_client_id",
     ("google", "client_secret"): "google_client_secret",
     ("google", "refresh_token"): "google_refresh_token",
@@ -225,6 +226,7 @@ def status(session: Session, settings: Settings) -> dict[str, Any]:
         "anthropic": entry("anthropic", ["api_key"]),
         "telegram": channel("telegram", ["bot_token"]),
         "slack": channel("slack", ["bot_token", "app_token"]),
+        "discord": channel("discord", ["bot_token"]),
         # Google needs an OAuth client first (the owner's own, or this deployment's), then their sign-in.
         "google": google_status(entry),
         # The voice call (ADR 0012): optional; without a key the browser's own speech is used.

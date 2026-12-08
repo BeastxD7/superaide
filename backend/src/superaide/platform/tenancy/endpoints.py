@@ -30,6 +30,7 @@ from superaide.platform.tenancy.models import ChannelEndpoint
 log = logging.getLogger(__name__)
 TELEGRAM = "telegram"
 SLACK = "slack"
+DISCORD = "discord"
 
 
 class EndpointTaken(Exception):
@@ -117,6 +118,11 @@ def register_slack(session: Session, team_id: str, app_token: str) -> ChannelEnd
     return register(session, SLACK, slack_key(team_id, app_token), "own_app")
 
 
+def register_discord(session: Session, bot: str) -> ChannelEndpoint:
+    """This Discord bot (its user id, the first part of its token) now serves the instance in scope."""
+    return register(session, DISCORD, bot, "own_bot")
+
+
 def scope_of(endpoint: ChannelEndpoint) -> InstanceScope:
     return InstanceScope(tenant_id=endpoint.tenant_id, agent_id=endpoint.agent_id)
 
@@ -184,3 +190,35 @@ def sync_slack() -> dict[str, tuple[InstanceScope, str, str]]:
                 continue
             apps[app] = (scope, bot, team)
     return apps
+
+
+def sync_discord() -> dict[str, InstanceScope]:
+    """Every active instance's own Discord bot token -> its instance, registering endpoints as needed. A bot saved in
+    two instances keeps the first; the other is logged and not started."""
+    from superaide.channels.discord.api import bot_id_of
+    from superaide.identity.vault.store import runtime_settings
+    from superaide.platform.db.session import session_scope
+    from superaide.platform.tenancy.context import default_scope
+    from superaide.platform.tenancy.service import active_scopes
+
+    with session_scope() as s:
+        scopes = active_scopes(s) or [default_scope()]
+    bots: dict[str, InstanceScope] = {}
+    for scope in scopes:
+        with use_instance(scope):
+            try:
+                token = runtime_settings().discord_bot_token
+            except Exception:
+                log.exception("couldn't read the Discord token of instance %s", scope.agent_id)
+                continue
+            bot = bot_id_of(token) if token else ""
+            if not bot:
+                continue
+            try:
+                with session_scope() as s:
+                    register_discord(s, bot)
+            except EndpointTaken:
+                log.warning("Discord bot %s already serves another instance; not started for %s", bot, scope.agent_id)
+                continue
+            bots[token] = scope
+    return bots

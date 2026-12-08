@@ -22,6 +22,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from superaide.channels import registry
 from superaide.platform.audit import audit
 from superaide.policy.killswitch import get_state, set_state
 
@@ -30,8 +31,8 @@ log = logging.getLogger(__name__)
 OK = "ok"
 AUTH_FAILED = "auth_failed"
 UNREACHABLE = "unreachable"
-PROVIDERS = ("telegram", "slack")
-NAMES = {"telegram": "Telegram", "slack": "Slack"}
+PROVIDERS = registry.providers()
+NAMES = registry.names()
 
 
 def key(provider: str) -> str:
@@ -114,7 +115,7 @@ def describe(provider: str, health: dict[str, Any]) -> str:
     """Why nothing can be sent on this channel, in words the owner can act on."""
     name = NAMES.get(provider, provider)
     if health.get("status") == AUTH_FAILED:
-        token = "bot token" if provider == "telegram" else "Slack token"
+        token = registry.CHANNELS[provider].token_label if provider in registry.CHANNELS else "token"
         return f"the {token} was rejected. Reconnect {name} under Connections."
     if health.get("status") == UNREACHABLE:
         return f"{name} couldn't be reached. This message is here in the app instead."

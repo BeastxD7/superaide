@@ -103,6 +103,30 @@ def slack_app_token_error(code: str) -> str:
     return f"{base} Make sure Socket Mode is on and it has connections:write (Slack said: {code or 'no reason'})."
 
 
+def check_discord(bot_token: str, client: httpx.Client | None = None) -> Checked:
+    """Ask Discord who the token belongs to (GET /users/@me). Never echoes the token."""
+    token = bot_token.strip()
+    if not re.fullmatch(r"[\w-]{20,}\.[\w-]{4,}\.[\w-]{20,}", token):
+        raise CheckFailed("That doesn't look like a Discord bot token. Copy it from the Bot page of your application.")
+    try:
+        r = _client(client).get("https://discord.com/api/v10/users/@me", headers={"Authorization": f"Bot {token}"})
+    except httpx.HTTPError as exc:
+        raise CheckFailed("Couldn't reach Discord. Check your internet connection and try again.") from exc
+    if r.status_code in (401, 403):
+        raise CheckFailed(
+            "Discord didn't accept that token. Reset it on the Bot page of your application and copy it again."
+        )
+    if r.status_code != 200:
+        raise CheckFailed(f"Discord answered with an error ({r.status_code}). Try again in a minute.")
+    try:
+        me = _object(r)
+    except ValueError as exc:
+        raise CheckFailed("Discord answered without the bot's details. Try again in a minute.") from exc
+    if not me.get("bot") or not me.get("id"):
+        raise CheckFailed("That token isn't a bot's. Use the bot token from the Bot page, not a user or OAuth token.")
+    return Checked(values={"bot_token": token}, meta={"username": me.get("username"), "bot_id": str(me["id"])})
+
+
 def check_slack(bot_token: str, app_token: str, client: httpx.Client | None = None) -> Checked:
     bot, app = bot_token.strip(), app_token.strip()
     if not bot.startswith("xoxb-"):

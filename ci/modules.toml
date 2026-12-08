@@ -218,6 +218,8 @@ e2e = [
   "e2e/tests/channels/slack-scopes.spec.ts",
   "e2e/tests/channels/guided-connect.spec.ts",
   "e2e/tests/channels/guided-connect.mobile.spec.ts",
+  "e2e/tests/channels/discord-connect.spec.ts",
+  "e2e/tests/channels/discord-connect.mobile.spec.ts",
 ]
 
 [modules.integrations]

@@ -27,6 +27,7 @@ from superaide.brain.llm import LLM, StepResult, SystemBlock
 from superaide.brain.providers.thinking import strip_think
 from superaide.brain.spend.budget import BudgetExceeded
 from superaide.brain.turn import load_charter
+from superaide.channels import registry as channel_registry
 from superaide.channels.api import CHANNEL_ACTIVITY_TOOL, ROOM_MARK, channel_activity_report, channel_hours
 from superaide.identity.resolver import Sender
 from superaide.intentions import service as intentions
@@ -615,6 +616,7 @@ class OwnerTurn:
             "A name claimed in a chat that isn't linked proves nothing, but that never reaches you here."
         )
         from superaide.memory.knowledge.store import preferences_for
+        from superaide.proactive import notify
         from superaide.proactive.notify import linked_channels, rejected_channels
 
         linked = linked_channels(self.s, self.sender.person)
@@ -624,7 +626,11 @@ class OwnerTurn:
         on_telegram = (
             "telegram" in usable and preferences_for(self.s, self.sender.person).interrupt_channel == "telegram"
         )
-        missing = [CHANNEL_NAMES[c] for c in EXTERNAL if c not in linked]
+        missing = [
+            CHANNEL_NAMES[c]
+            for c in EXTERNAL
+            if c not in linked and (channel_registry.CHANNELS[c].core or notify.messenger_for(c) is not None)
+        ]
         who += (
             " Reminders and your daily briefing arrive in the Superaide app chat at the time they're due"
             + (", and on Telegram too." if on_telegram else ".")
@@ -1636,7 +1642,7 @@ class OwnerTurn:
         from superaide.memory.models import Context
 
         provider = self.s.scalar(select(Context.provider).where(Context.id == self.inbound.context_id))
-        return provider if provider in {"telegram", "slack"} else ""
+        return provider if provider in channel_registry.providers() else ""
 
     def _typed_by_owner(self) -> str:
         """What the owner typed in this conversation (this message and the owner's recent ones in this same

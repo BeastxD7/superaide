@@ -22,9 +22,14 @@ def build_messengers(settings: Settings) -> dict[str, Messenger]:
         from superaide.channels.slack import SlackMessenger
 
         messengers["slack"] = SlackMessenger(settings.slack_bot_token)
+    if settings.discord_bot_token:
+        from superaide.channels.discord.api import DiscordMessenger
+
+        messengers["discord"] = DiscordMessenger(settings.discord_bot_token)
     if not messengers:
         messengers["telegram"] = FakeMessenger()
         messengers["slack"] = FakeMessenger()
+        messengers["discord"] = FakeMessenger()
     messengers["web"] = WebMessenger()  # the in-app chat always works
     return messengers
 

@@ -1336,6 +1336,21 @@
         "title": "DeviceBody",
         "type": "object"
       },
+      "DiscordBody": {
+        "properties": {
+          "bot_token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Bot Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bot_token"
+        ],
+        "title": "DiscordBody",
+        "type": "object"
+      },
       "DraftPlaybookBody": {
         "properties": {
           "task": {
@@ -7765,6 +7780,35 @@
         ]
       }
     },
+    "/app/channels/discord/invite": {
+      "post": {
+        "description": "A one-time code (15 minutes) the owner sends to Ava in a direct message on Discord: `link <code>`. It works only through the Discord bot that is connected now. 404 when no Discord bot is connected.",
+        "operationId": "invite_discord_app_channels_discord_invite_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Invite Discord App Channels Discord Invite Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Link my Discord account",
+        "tags": [
+          "Connections"
+        ]
+      }
+    },
     "/app/channels/linked": {
       "get": {
         "description": "Your Telegram and Slack accounts (masked), the bot or app each was confirmed on, when it was linked and last seen, and any account waiting to be confirmed on a new bot or app.",
@@ -8578,6 +8622,55 @@
         ]
       }
     },
+    "/app/connections/discord": {
+      "post": {
+        "description": "Checks the bot token with Discord, stores it encrypted and opens the bot's gateway connection.",
+        "operationId": "connect_discord_app_connections_discord_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Connect Discord App Connections Discord Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "X-Requested-With": []
+          }
+        ],
+        "summary": "Connect Discord",
+        "tags": [
+          "Connections"
+        ]
+      }
+    },
     "/app/connections/elevenlabs": {
       "post": {
         "description": "Checks the API key with ElevenLabs and stores it encrypted. Used for Ava's voice on the call.",
@@ -8956,7 +9049,7 @@
     },
     "/app/connections/{provider}/disconnect": {
       "post": {
-        "description": "Deletes the stored credential and stops its listener. `provider` is `telegram`, `slack`, `google`, `deepgram` or `elevenlabs`.",
+        "description": "Deletes the stored credential and stops its listener. `provider` is `telegram`, `slack`, `discord`, `google`, `deepgram` or `elevenlabs`.",
         "operationId": "disconnect_app_connections__provider__disconnect_post",
         "parameters": [
           {
@@ -9006,7 +9099,7 @@
     },
     "/app/connections/{provider}/test-message": {
       "post": {
-        "description": "Sends one short message to your linked Telegram or Slack account, so you see the connection work. Only to you; `provider` is `telegram` or `slack`.",
+        "description": "Sends one short message to your linked Telegram, Slack or Discord account, so you see the connection work. Only to you; `provider` is `telegram`, `slack` or `discord`.",
         "operationId": "test_message_app_connections__provider__test_message_post",
         "parameters": [
           {

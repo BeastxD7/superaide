@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, AudioLines, Check, ChevronDown, ChevronRight, Copy, Download, ExternalLink, KeyRound, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, AudioLines, Check, ChevronDown, ChevronRight, Copy, Download, ExternalLink, KeyRound, MessageCircle, ShieldAlert } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -32,7 +32,7 @@ const rejected = (s: Service) => s.connected && s.health?.status === 'auth_faile
 const missingScopes = (s: Service) => (s.connected && !rejected(s) ? (s.health?.missing_scopes ?? []) : [])
 
 type Status = {
-  services: Record<'telegram' | 'slack' | 'whatsapp' | 'deepgram' | 'elevenlabs', Service>
+  services: Record<'telegram' | 'slack' | 'discord' | 'whatsapp' | 'deepgram' | 'elevenlabs', Service>
   guides: Record<string, { url: string; steps: string[] }>
   keys_kept_in: string
 }
@@ -43,20 +43,23 @@ const FIELDS: Record<string, { name: string; label: string; placeholder: string 
     { name: 'bot_token', label: 'Bot User OAuth Token', placeholder: 'xoxb-…' },
     { name: 'app_token', label: 'App-level token', placeholder: 'xapp-…' },
   ],
+  discord: [{ name: 'bot_token', label: 'Bot token from the Discord Developer Portal', placeholder: 'Paste the bot token' }],
   deepgram: [{ name: 'api_key', label: 'Deepgram API key', placeholder: 'Paste your Deepgram key' }],
   elevenlabs: [{ name: 'api_key', label: 'ElevenLabs API key', placeholder: 'sk_…' }],
 }
 const NAMES: Record<Provider, string> = {
   telegram: 'Telegram',
   slack: 'Slack',
+  discord: 'Discord',
   deepgram: 'Deepgram',
   elevenlabs: 'ElevenLabs',
 }
-type Provider = 'telegram' | 'slack' | 'deepgram' | 'elevenlabs'
+type Provider = 'telegram' | 'slack' | 'discord' | 'deepgram' | 'elevenlabs'
 const VOICE: ReadonlySet<Provider> = new Set(['deepgram', 'elevenlabs'])
 const OPEN_LABEL: Record<string, string> = {
   telegram: 'Open BotFather',
   slack: 'Create my Slack app',
+  discord: 'Open the Discord Developer Portal',
   deepgram: 'Open the Deepgram console',
   elevenlabs: 'Open ElevenLabs API keys',
 }
@@ -108,6 +111,7 @@ export function Connections({ agentName, me, refreshMe }: { agentName: string; m
   const rows = [
     { key: 'telegram', brand: 'telegram', name: 'Telegram', why: 'Message me from your phone' },
     { key: 'slack', brand: 'slack', name: 'Slack', why: 'Your team can reach me in Slack' },
+    { key: 'discord', brand: null, name: 'Discord', why: 'People can message me in Discord direct messages' },
     // The voice call (ADR 0012). Optional: without them, your browser's own speech is used.
     { key: 'deepgram', brand: null, name: 'Deepgram, for the voice call', why: 'Hears you on the call (and a voice, in English)' },
     { key: 'elevenlabs', brand: null, name: 'ElevenLabs, for the voice call', why: `A natural voice for ${agentName}` },
@@ -134,7 +138,13 @@ export function Connections({ agentName, me, refreshMe }: { agentName: string; m
               className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-lilac-50"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-lilac-100">
-                {brand ? <BrandIcon brand={brand} size={18} decorative /> : <AudioLines className="size-[18px] text-violet-700" aria-hidden />}
+                {brand ? (
+                  <BrandIcon brand={brand} size={18} decorative />
+                ) : key === 'discord' ? (
+                  <MessageCircle className="size-[18px] text-violet-700" aria-hidden />
+                ) : (
+                  <AudioLines className="size-[18px] text-violet-700" aria-hidden />
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink">{name}</span>
@@ -282,12 +292,14 @@ function ConnectForm({
       {rejected(service) && (
         <div className="mb-3">
           <Notice tone="warn">
-            {provider === 'telegram' ? 'Telegram' : 'Slack'} rejected the saved token
+            {label} rejected the saved token
             {service.health?.since ? ` (since ${new Date(service.health.since).toLocaleString()})` : ''}, so nothing reaches you there.
             It was probably revoked or regenerated.{' '}
             {provider === 'telegram'
               ? 'In BotFather, send /token and pick your bot to get its current token, then paste it below.'
-              : 'Reinstall your Slack app (OAuth & Permissions) and paste the new tokens below.'}
+              : provider === 'discord'
+                ? 'On the Bot page of your Discord application, press Reset Token and paste the new token below.'
+                : 'Reinstall your Slack app (OAuth & Permissions) and paste the new tokens below.'}
           </Notice>
         </div>
       )}
@@ -302,16 +314,19 @@ function ConnectForm({
           </Notice>
         </div>
       )}
-      {(provider === 'telegram' || provider === 'slack') && service.connected && (
+      {(provider === 'telegram' || provider === 'slack' || provider === 'discord') && service.connected && (
         <LinkedAccounts provider={provider} accounts={linked} onChanged={onLinkedChanged} />
       )}
       {provider === 'telegram' && service.connected && !rejected(service) && !linked.some((a) => a.provider === 'telegram' && a.mine) && (
         <TelegramPairing me={me} refreshMe={refreshMe} username={service.meta?.username ?? null} />
       )}
-      {provider === 'slack' && service.connected && !rejected(service) && !linked.some((a) => a.provider === 'slack' && a.mine) && (
-        <SlackPairing me={me} refreshMe={refreshMe} onLinked={onLinkedChanged} />
-      )}
-      {guided && service.connected && !rejected(service) && linked.some((a) => a.provider === provider && a.mine) && (
+      {(provider === 'slack' || provider === 'discord') &&
+        service.connected &&
+        !rejected(service) &&
+        !linked.some((a) => a.provider === provider && a.mine) && (
+          <CodePairing provider={provider} me={me} refreshMe={refreshMe} onLinked={onLinkedChanged} />
+        )}
+      {(guided || provider === 'discord') && service.connected && !rejected(service) && linked.some((a) => a.provider === provider && a.mine) && (
         <TestMessage provider={provider} />
       )}
       {(!(service.connected && service.via === 'app') || rejected(service)) && (
@@ -614,18 +629,30 @@ function TelegramPairing({ me, refreshMe, username }: { me: Me; refreshMe: () =>
   )
 }
 
-// After the Slack app is connected: link the owner's own Slack account. Slack has no start link, so the owner types a
+// After the Slack app or Discord bot is connected: link the owner's own account. Neither has a start link, so the owner types a
 // one-time code in a direct message to Ava. The code is shown only here, in the signed-in app.
-function SlackPairing({ me, refreshMe, onLinked }: { me: Me; refreshMe: () => Promise<Me | null>; onLinked: () => Promise<void> }) {
+function CodePairing({
+  provider,
+  me,
+  refreshMe,
+  onLinked,
+}: {
+  provider: 'slack' | 'discord'
+  me: Me
+  refreshMe: () => Promise<Me | null>
+  onLinked: () => Promise<void>
+}) {
+  const name = NAMES[provider]
+  const connectedWhat = provider === 'slack' ? 'Slack app' : 'Discord bot'
   const [invite, setInvite] = useState<{ code: string; instruction: string; expiresAt: number } | null>(null)
-  const [linked, setLinked] = useState(me.channels.slack)
+  const [linked, setLinked] = useState(Boolean(me.channels[provider]))
   const [now, setNow] = useState(() => Date.now())
   const [copied, setCopied] = useState(false)
   const { run, busy, error } = useAction()
 
   const make = () =>
     run(async () => {
-      const r = await call<{ code: string; instruction: string; expires_at: string }>('/channels/slack/invite', { method: 'POST' })
+      const r = await call<{ code: string; instruction: string; expires_at: string }>(`/channels/${provider}/invite`, { method: 'POST' })
       setInvite({ code: r.code, instruction: r.instruction, expiresAt: new Date(r.expires_at).getTime() })
       setCopied(false)
       setNow(Date.now())
@@ -639,7 +666,7 @@ function SlackPairing({ me, refreshMe, onLinked }: { me: Me; refreshMe: () => Pr
     const tick = window.setInterval(() => setNow(Date.now()), 1000)
     const poll = window.setInterval(async () => {
       const m = await refreshMe()
-      if (m?.channels.slack) {
+      if (m?.channels[provider]) {
         setLinked(true)
         await onLinked()
       }
@@ -648,7 +675,7 @@ function SlackPairing({ me, refreshMe, onLinked }: { me: Me; refreshMe: () => Pr
       window.clearInterval(tick)
       window.clearInterval(poll)
     }
-  }, [live, linked, refreshMe, onLinked])
+  }, [live, linked, provider, refreshMe, onLinked])
 
   async function copy() {
     if (!invite) return
@@ -663,18 +690,18 @@ function SlackPairing({ me, refreshMe, onLinked }: { me: Me; refreshMe: () => Pr
   if (linked)
     return (
       <p className="mb-3 flex items-center gap-2 rounded-xl bg-sky-100 px-3 py-2 text-sm text-ink">
-        <Check className="size-4 text-ok" /> Your Slack account is linked. Messages from you there are from you.
+        <Check className="size-4 text-ok" /> Your {name} account is linked. Messages from you there are from you.
       </p>
     )
   return (
     <div className="mb-3 rounded-xl bg-sky-100 px-3 py-3 text-sm text-ink">
       <p>
-        Slack app connected. Now link <strong>your</strong> Slack account, so I know it's you there.
+        {connectedWhat} connected. Now link <strong>your</strong> {name} account, so I know it's you there.
       </p>
       {live && invite ? (
         <div className="mt-2 space-y-2">
           <p>
-            Open a direct message with {me.agent.name} in Slack and send: <strong>link {invite.code}</strong>
+            Open a direct message with {me.agent.name} in {name} and send: <strong>link {invite.code}</strong>
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => void copy()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink">
@@ -694,7 +721,7 @@ function SlackPairing({ me, refreshMe, onLinked }: { me: Me; refreshMe: () => Pr
             disabled={busy}
             className="mt-2 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
           >
-            Link my Slack account
+            Link my {name} account
           </button>
         </>
       )}

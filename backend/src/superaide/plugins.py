@@ -13,6 +13,7 @@ from __future__ import annotations
 import superaide.approvals.buttons  # noqa: F401  (PRESS_HANDLERS["slack"]: approval card buttons)
 import superaide.asklink.service  # noqa: F401  (EXECUTORS["ask_reply"])
 import superaide.brain.taskflow  # noqa: F401  (subscribes to ApprovalDecided: verify and follow up, #330)
+import superaide.channels.discord  # noqa: F401  (MESSENGER_FACTORIES["discord"])
 import superaide.channels.slack  # noqa: F401  (MESSENGER_FACTORIES["slack"])
 import superaide.channels.telegram  # noqa: F401  (MESSENGER_FACTORIES["telegram"])
 import superaide.identity.claims  # noqa: F401  (EXECUTORS["identity_claim_pick"])

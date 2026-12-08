@@ -12,7 +12,7 @@ import { errorMessage } from '@/lib/action'
 
 export type LinkedAccount = {
   id: string
-  provider: 'telegram' | 'slack'
+  provider: 'telegram' | 'slack' | 'discord'
   mine: boolean
   person: string
   account: string
@@ -35,7 +35,7 @@ export function LinkedAccounts({
   accounts,
   onChanged,
 }: {
-  provider: 'telegram' | 'slack'
+  provider: 'telegram' | 'slack' | 'discord'
   accounts: LinkedAccount[]
   onChanged: () => Promise<void>
 }) {
@@ -43,7 +43,7 @@ export function LinkedAccounts({
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [links, setLinks] = useState<Record<string, string>>({})
-  const what = provider === 'telegram' ? 'bot' : 'app'
+  const what = provider === 'slack' ? 'app' : 'bot'
   const waitingOnLink = rows.some((a) => a.pending && links[a.id])
 
   // After the confirm link is opened, watch for it to be used (as linking Telegram does).

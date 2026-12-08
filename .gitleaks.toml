@@ -80,3 +80,9 @@ description = "A made-up environment value in the MCP client tests (an early com
 condition = "AND"
 paths = ['''(^|/)tests/integrations/mcp/test_client\.py$''']
 regexes = ['''^abc123456789$''']
+
+[[allowlists]]
+description = "A made-up Discord bot token in the doctor tests (an early commit of the branch has it literally; the file now builds it)"
+condition = "AND"
+paths = ['''(^|/)test_doctor\.py$''']
+regexes = ['''^MTIzNDU2Nzg5MDEyMzQ1Njc4''']
