@@ -19,7 +19,7 @@ from superaide.platform.db.models import AuditLog
 from superaide.platform.db.session import get_engine, session_scope
 from superaide.platform.tenancy.context import InstanceScope, use_instance
 from superaide.software_factory import api
-from superaide.software_factory.models import Approval, Artifact, ArtifactVersion, Event, Project, Run, Step
+from superaide.software_factory.models import Approval, Artifact, ArtifactVersion, FactoryEvent, Project, Run, Step
 
 A = InstanceScope(tenant_id=uuid.uuid4(), agent_id=uuid.uuid4())
 B = InstanceScope(tenant_id=uuid.uuid4(), agent_id=uuid.uuid4())
@@ -128,7 +128,7 @@ def test_events_are_numbered_per_project_and_refuse_update_and_delete(world):
     with pytest.raises(DBAPIError, match="append-only"), session_scope() as s:
         s.execute(text("DELETE FROM factory_event WHERE project_id = :p"), {"p": pid})  # all of them
     with session_scope() as s:
-        assert s.get(Event, eid).kind == "project_created"  # type: ignore[union-attr]
+        assert s.get(FactoryEvent, eid).kind == "project_created"  # type: ignore[union-attr]
 
 
 def test_an_event_for_an_unknown_project_is_refused():
@@ -211,10 +211,10 @@ def test_deleting_a_project_removes_everything_it_holds_and_nothing_else(world):
         assert seen == [pid] and counts["project_memory"] == 3
         assert counts["factory_artifact_version"] == 2 and counts["factory_approval"] == 1
     with session_scope() as s:
-        for model in (Run, Step, Artifact, ArtifactVersion, Approval, Event):
+        for model in (Run, Step, Artifact, ArtifactVersion, Approval, FactoryEvent):
             assert _count(s, model, pid) == 0, model.__tablename__
         assert s.get(Project, pid) is None
-        assert _count(s, ArtifactVersion, keep) == 1 and _count(s, Event, keep) >= 2
+        assert _count(s, ArtifactVersion, keep) == 1 and _count(s, FactoryEvent, keep) >= 2
         audit_row = s.scalar(select(AuditLog).where(AuditLog.action == "factory_project_deleted"))
         assert audit_row is not None and "erase me" not in str(audit_row.detail)
 

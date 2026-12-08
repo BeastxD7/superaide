@@ -124,7 +124,7 @@ class ArtifactVersion(Scoped, Base):
     author: Mapped[str] = mapped_column(String(40))  # a role name or "owner"; display only
 
 
-class Event(Scoped, Base):
+class FactoryEvent(Scoped, Base):
     """Append-only log of what happened in a project. `seq` is the project's own order."""
 
     __tablename__ = "factory_event"
@@ -155,6 +155,6 @@ class Approval(Scoped, Base):
     note: Mapped[str] = mapped_column(String(500), default="")
 
 
-for _model in (ArtifactVersion, Event, Approval):
+for _model in (ArtifactVersion, FactoryEvent, Approval):
     event.listen(_model.__table__, "after_create", DDL(GUARD_FUNCTION_DDL))
     event.listen(_model.__table__, "after_create", DDL(trigger_ddl(_model.__tablename__)))

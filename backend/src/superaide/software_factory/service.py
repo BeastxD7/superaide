@@ -19,7 +19,7 @@ from superaide.software_factory.models import (
     Approval,
     Artifact,
     ArtifactVersion,
-    Event,
+    FactoryEvent,
     Project,
     Run,
     Step,
@@ -76,11 +76,16 @@ def record_event(
     run_id: uuid.UUID | None = None,
     step_id: uuid.UUID | None = None,
     **payload: Any,
-) -> Event:
+) -> FactoryEvent:
     """Append to the project's log. The project row is locked so two writers never take the same `seq`."""
     _locked_project(session, project_id)
-    seq = session.scalar(select(func.coalesce(func.max(Event.seq), 0)).where(Event.project_id == project_id)) or 0
-    row = Event(
+    seq = (
+        session.scalar(
+            select(func.coalesce(func.max(FactoryEvent.seq), 0)).where(FactoryEvent.project_id == project_id)
+        )
+        or 0
+    )
+    row = FactoryEvent(
         project_id=project_id, run_id=run_id, step_id=step_id, seq=seq + 1, kind=kind, actor=actor, payload=payload
     )
     session.add(row)
@@ -88,11 +93,11 @@ def record_event(
     return row
 
 
-def events(session: Session, project_id: uuid.UUID, after_seq: int = 0, limit: int = 100) -> list[Event]:
+def events(session: Session, project_id: uuid.UUID, after_seq: int = 0, limit: int = 100) -> list[FactoryEvent]:
     stmt = (
-        select(Event)
-        .where(Event.project_id == project_id, Event.seq > after_seq)
-        .order_by(Event.seq)
+        select(FactoryEvent)
+        .where(FactoryEvent.project_id == project_id, FactoryEvent.seq > after_seq)
+        .order_by(FactoryEvent.seq)
         .limit(min(max(limit, 1), MAX_LIST))
     )
     return list(session.scalars(stmt))
@@ -244,7 +249,7 @@ def delete_project(session: Session, project_id: uuid.UUID) -> dict[str, int]:
             select(func.count()).select_from(table).where(table.project_id == project_id)
         )
         or 0
-        for table in (Run, Step, Artifact, ArtifactVersion, Approval, Event)
+        for table in (Run, Step, Artifact, ArtifactVersion, Approval, FactoryEvent)
     }
     for name, purge in PROJECT_PURGERS.items():
         counts[name] = purge(session, project_id)
