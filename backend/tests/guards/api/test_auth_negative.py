@@ -718,3 +718,19 @@ def test_the_settings_profile_route_needs_the_csrf_header_and_refuses_bad_input(
     assert owner.put("/app/profile", json={"profile": "paranoid"}).status_code == 422
     assert owner.put("/app/profile", json={"profile": "strict", "approval_binding": "off"}).status_code == 422
     assert owner.put("/app/profile", json={}).status_code == 422
+
+
+def test_the_factory_intake_routes_need_the_csrf_header_and_refuse_bad_input(browser, owner):
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    assert plain.post("/app/factory/projects", json={"name": "Invoice tracker"}).status_code == 403
+    assert browser().post("/app/factory/projects", json={"name": "Invoice tracker"}).status_code == 401
+    assert owner.post("/app/factory/projects", json={}).status_code == 422
+    assert owner.post("/app/factory/projects", json={"name": "x" * 121}).status_code == 422
+    pid = owner.post("/app/factory/projects", json={"name": "Invoice tracker"}).json()["project_id"]
+    base = f"/app/factory/projects/{pid}/intake"
+    assert plain.post(f"{base}/turn", json={"text": "hi"}).status_code == 403
+    assert plain.post(f"{base}/confirm").status_code == 403
+    assert owner.post(f"{base}/turn", json={}).status_code == 422
+    assert owner.post(f"{base}/turn", json={"text": "hi", "price": "1"}).status_code == 422
+    assert owner.get("/app/factory/projects/not-an-id/intake").status_code == 422

@@ -3,5 +3,7 @@
 from __future__ import annotations
 
 from superaide.brain import keyhealth
+from superaide.brain.providers.types import SystemBlock
+from superaide.brain.spend.budget import AgentFrozen, BudgetExceeded
 
-__all__ = ["keyhealth"]
+__all__ = ["AgentFrozen", "BudgetExceeded", "SystemBlock", "keyhealth"]
