@@ -23,6 +23,8 @@ describe('tourForPath', () => {
     expect(tourForPath('/dashboard')).toBe('home')
     expect(tourForPath('/dashboard/chat')).toBe('chat')
     expect(tourForPath('/dashboard/settings')).toBe('settings')
+    expect(tourForPath('/dashboard/factory')).toBe('factory')
+    expect(tourForPath('/dashboard/factory/6f1f5b8e-0000-4000-8000-00000000000d')).toBe('factory')
     expect(tourForPath('/dashboard/people')).toBeNull()
   })
 })
