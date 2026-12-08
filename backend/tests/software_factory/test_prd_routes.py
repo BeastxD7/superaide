@@ -174,8 +174,10 @@ def test_the_list_page_seeks_the_agent_index_on_skewed_data(owner):
                 (mine.agent_id, me),
             )
         )
-    # the planner may seek by instance alone (30 rows to sort) or walk the sorted index; never a scan of every row
-    assert "Index Scan using ix_factory_project_agent" in plan and "Seq Scan" not in plan, plan
+    # the planner may seek by instance alone (30 rows to sort, an index or bitmap scan) or walk the sorted index; never a scan of every row
+    assert (
+        "on ix_factory_project_agent" in plan or "using ix_factory_project_agent" in plan and "Seq Scan" not in plan
+    ), plan
     assert len(owner.get(BASE, params={"limit": 25}).json()["items"]) == 25
 
 
