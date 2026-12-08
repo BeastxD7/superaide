@@ -278,21 +278,25 @@ export function Marketplace({ session, initialAgents = null }: { session: Sessio
           </div>
         </div>
       </section>
-      {/* The software factory: designed, not built yet, so it says so (ADR 0017) */}
+      {/* The software factory: Phase 1 (discovery and PRD) is live, the build stages are not, and it says so (ADR 0017) */}
       <section id="factory" className="scroll-mt-24 px-4 pb-24 sm:px-6">
         <div className="mx-auto max-w-6xl rounded-[28px] bg-haze-100 p-6 sm:p-10">
-          <p className="inline-block rounded-full bg-white px-3 py-1 text-xs font-medium text-muted">Coming soon, in design</p>
+          <p className="inline-block rounded-full bg-white px-3 py-1 text-xs font-medium text-muted">Phase 1 is live. Planning and building are coming soon.</p>
           <h2 className="mt-5 max-w-2xl text-4xl leading-tight font-medium tight sm:text-5xl">A software factory, run like a good agency</h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-body">
             Tell the factory what you need. A business analyst agent interviews you, a plan is drawn up, and coding assistants build it in a
             sandbox. A person signs off the plan, the price and every merge.
           </p>
+          <p className="mt-3 max-w-2xl leading-relaxed text-body">
+            Available now: the interview and the signed-off PRD, under Software factory in your workspace. Not built yet: the plan, the build
+            in a sandbox and the pull request.
+          </p>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ['Tell us the problem', 'A short interview covers who uses it, what it does, and what success looks like.'],
-              ['Sign off a PRD', 'You get a plain-language requirements document. Open questions block it until they are answered.'],
-              ['Approve the plan', 'A tech lead breaks it into small tasks with a cost range. Nothing is built before you say yes.'],
-              ['Review the pull request', 'Work is built and tested in a sandbox. A reviewer checks it. A person merges.'],
+              ['Tell us the problem (available)', 'A short interview covers who uses it, what it does, and what success looks like.'],
+              ['Sign off a PRD (available)', 'You get a plain-language requirements document. Open questions block it until they are answered.'],
+              ['Approve the plan (coming soon)', 'A tech lead breaks it into small tasks with a cost range. Nothing is built before you say yes.'],
+              ['Review the pull request (coming soon)', 'Work is built and tested in a sandbox. A reviewer checks it. A person merges.'],
             ].map(([title, text], i) => (
               <li key={title} className="rounded-[24px] bg-white p-6">
                 <span className="grid size-9 place-items-center rounded-full bg-lilac-100 text-sm font-medium text-violet-700">{i + 1}</span>

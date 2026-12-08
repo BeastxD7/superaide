@@ -748,3 +748,29 @@ def test_the_factory_intake_routes_need_the_csrf_header_and_refuse_bad_input(bro
     assert owner.post(f"{base}/turn", json={}).status_code == 422
     assert owner.post(f"{base}/turn", json={"text": "hi", "price": "1"}).status_code == 422
     assert owner.get("/app/factory/projects/not-an-id/intake").status_code == 422
+
+
+def test_the_factory_prd_routes_need_the_csrf_header_and_refuse_bad_input(browser, owner):
+    """#735: every PRD action is an owner POST with the header; an empty answer, an unknown field or a bad id is a
+    422, and an unknown project is a 404, never a 500."""
+    plain = browser(csrf=False)
+    plain.cookies.set("superaide_session", owner.cookies.get("superaide_session"))
+    pid = owner.post("/app/factory/projects", json={"name": "Invoice tracker"}).json()["project_id"]
+    base = f"/app/factory/projects/{pid}/prd"
+    for tail, body in (
+        ("draft", {}),
+        ("finalize", {}),
+        ("questions/Q-001/answer", {"answer": "x"}),
+        ("requirements/R-001/retire", {"reason": ""}),
+    ):
+        assert plain.post(f"{base}/{tail}", json=body).status_code == 403, tail
+        assert browser().post(f"{base}/{tail}", json=body).status_code == 401, tail
+    assert owner.post(f"{base}/questions/Q-001/answer", json={}).status_code == 422
+    assert owner.post(f"{base}/questions/Q-001/answer", json={"answer": "x", "extra": 1}).status_code == 422
+    assert owner.post(f"{base}/questions/Q-001/answer", json={"answer": "x" * 2001}).status_code == 422
+    assert owner.post(f"{base}/requirements/R-001/retire", json={"reason": "x" * 301}).status_code == 422
+    assert owner.post(f"{base}/questions/Q-404/answer", json={"answer": "x"}).status_code == 422  # unknown question
+    assert owner.post(f"{base}/finalize").status_code == 409  # nothing to build yet
+    assert owner.get("/app/factory/projects/not-an-id/prd").status_code == 422
+    assert owner.get("/app/factory/projects/6f1f5b8e-0000-4000-8000-00000000000d/prd").status_code == 404
+    assert browser().get("/app/factory/projects").status_code == 401

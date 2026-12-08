@@ -345,6 +345,9 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     from superaide.software_factory.intake.api import make_router as make_factory_intake_router
 
     app.include_router(make_factory_intake_router(get_agent))  # client intake chat of the software factory (#729)
+    from superaide.software_factory.api import make_prd_router as make_factory_prd_router
+
+    app.include_router(make_factory_prd_router(get_agent))  # project list and PRD review of the factory (#735)
     from superaide.tooltrace.audition_routes import make_router as make_audition_routes_router
 
     app.include_router(make_audition_routes_router(get_agent))  # 404 everywhere while its flag is off

@@ -30,6 +30,7 @@ ID_ROUTES = {
     ("GET", "/app/factory/projects/{project_id}/baseline"),  # software factory (#732): not the owner's project
     ("GET", "/app/factory/projects/{project_id}/approvals"),
     ("GET", "/app/factory/projects/{project_id}/intake"),  # a factory project's intake chat (#729)
+    ("GET", "/app/factory/projects/{project_id}/prd"),  # the PRD review screen (#735)
 }
 # Owner routes behind a setting that's off by default: the owner gets 404 until it's on (ADR 0010
 # triage, TRIAGE_ENABLED). Everyone else is refused exactly as on any owner route.
@@ -723,6 +724,12 @@ FACTORY_INTAKE_ROUTES = {
     ("GET", "/app/factory/projects/{project_id}/intake"),
     ("POST", "/app/factory/projects/{project_id}/intake/turn"),
     ("POST", "/app/factory/projects/{project_id}/intake/confirm"),
+    ("GET", "/app/factory/projects"),  # the project list and the PRD review routes (#735)
+    ("GET", "/app/factory/projects/{project_id}/prd"),
+    ("POST", "/app/factory/projects/{project_id}/prd/draft"),
+    ("POST", "/app/factory/projects/{project_id}/prd/finalize"),
+    ("POST", "/app/factory/projects/{project_id}/prd/questions/{question_id}/answer"),
+    ("POST", "/app/factory/projects/{project_id}/prd/requirements/{requirement_id}/retire"),
 }
 
 
