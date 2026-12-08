@@ -1,0 +1,43 @@
+"""What other packages may use from the software factory (ADR 0015)."""
+
+from superaide.software_factory.service import (
+    PROJECT_PURGERS,
+    FactoryError,
+    add_step,
+    approvals,
+    content_hash,
+    create_project,
+    delete_project,
+    events,
+    finish_step,
+    get_project,
+    latest_version,
+    list_projects,
+    record_approval,
+    record_event,
+    save_artifact,
+    start_run,
+    verify,
+    versions,
+)
+
+__all__ = [
+    "PROJECT_PURGERS",
+    "FactoryError",
+    "add_step",
+    "approvals",
+    "content_hash",
+    "create_project",
+    "delete_project",
+    "events",
+    "finish_step",
+    "get_project",
+    "latest_version",
+    "list_projects",
+    "record_approval",
+    "record_event",
+    "save_artifact",
+    "start_run",
+    "verify",
+    "versions",
+]
